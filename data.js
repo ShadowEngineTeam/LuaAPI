@@ -100,7 +100,7 @@ function onCreate()
 end
 
 -- 2. animate it on every beat
-function onBeatHit(beat)
+function onBeatHit()
     doTweenAngle('spin', 'logo', 360, 0.4, 'quadOut')
 end
 
@@ -147,100 +147,7 @@ end`,
         id: "intro",
         title: "Overview",
         kind: "prose",
-        body: `The engine drives scripts through lifecycle callbacks. <code>MusicBeatState</code> broadcasts each one to every registered script that defines it; if a script omits a callback, nothing happens.
-
-<b>Core callbacks:</b>
-<table class="tbl">
-  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
-  <tbody>
-    <tr><td>onCreate()</td><td>—</td><td>Set up sprites, tweens and state here.</td></tr>
-    <tr><td>onCreatePost()</td><td>—</td><td>Fires after create() is fully done.</td></tr>
-    <tr><td>onNew()</td><td>—</td><td>Fires in constructor before create.</td></tr>
-    <tr><td>onNewPost()</td><td>—</td><td>Fires after constructor.</td></tr>
-    <tr><td>onUpdate(elapsed)</td><td>Float</td><td>Per-frame logic.</td></tr>
-    <tr><td>onUpdatePost(elapsed)</td><td>Float</td><td>Per-frame logic after super.update.</td></tr>
-    <tr><td>onStepHit()</td><td>—</td><td>Every quarter beat.</td></tr>
-    <tr><td>onBeatHit(beat)</td><td>Int</td><td>Every beat.</td></tr>
-    <tr><td>onSectionHit()</td><td>—</td><td>Every measure.</td></tr>
-    <tr><td>onTweenCompleted(tag)</td><td>String</td><td>Fires when a tween finishes.</td></tr>
-    <tr><td>onTimerCompleted(tag, loops, left)</td><td>String, Int, Int</td><td>Fires when a timer completes.</td></tr>
-    <tr><td>onSoundFinished(tag)</td><td>String</td><td>Fires when a tagged sound finishes.</td></tr>
-    <tr><td>onVideoFinished(tag)</td><td>String</td><td>Fires when a tagged video finishes playback.</td></tr>
-    <tr><td>onEvent(name, v1, v2)</td><td>String, String, String</td><td>Fires on chart events.</td></tr>
-    <tr><td>onCountdownStarted()</td><td>—</td><td>Fires when countdown begins.</td></tr>
-    <tr><td>onCountdownEnded()</td><td>—</td><td>Fires when countdown ends.</td></tr>
-    <tr><td>onEndSong()</td><td>—</td><td>Can return Function_Stop to prevent ending.</td></tr>
-    <tr><td>onNoteHit(noteData)</td><td>Int</td><td>Player hits a note.</td></tr>
-    <tr><td>onNoteMiss(dir)</td><td>Int</td><td>Player misses.</td></tr>
-    <tr><td>onGhostTap(dir)</td><td>Int</td><td>Player presses nothing.</td></tr>
-    <tr><td>onGameOver()</td><td>—</td><td>Fires on death.</td></tr>
-    <tr><td>onOpenSubState()</td><td>—</td><td>Fires when a substate opens.</td></tr>
-    <tr><td>onCloseSubState()</td><td>—</td><td>Fires when a substate closes.</td></tr>
-    <tr><td>goodNoteHit(noteData, note, sustain)</td><td>Int, Note, Bool</td><td>Fires when player hits a note (after hit)</td></tr>
-    <tr><td>opponentNoteHit(noteData, note, sustain)</td><td>Int, Note, Bool</td><td>Fires when opponent hits a note</td></tr>
-    <tr><td>goodNoteHitPre(noteData, note, sustain)</td><td>Int, Note, Bool</td><td>Fires before player note hit (can cancel)</td></tr>
-    <tr><td>opponentNoteHitPre(noteData, note, sustain)</td><td>Int, Note, Bool</td><td>Fires before opponent note hit (can cancel)</td></tr>
-    <tr><td>onSongStart()</td><td>—</td><td>Fires when song begins playing</td></tr>
-    <tr><td>onStartCountdown()</td><td>—</td><td>Fires when countdown is about to start</td></tr>
-    <tr><td>onCountdownTick(tick)</td><td>Int</td><td>Fires on each countdown tick</td></tr>
-    <tr><td>onPause()</td><td>—</td><td>Fires when game is paused</td></tr>
-    <tr><td>onGameOverStart()</td><td>—</td><td>Fires on game over start</td></tr>
-    <tr><td>onGameOverConfirm()</td><td>—</td><td>Fires on game over confirm (retry/exit)</td></tr>
-    <tr><td>onSpawnNote(noteData, note)</td><td>Int, Note</td><td>Fires when a note spawns</td></tr>
-    <tr><td>onKeyPress(dir)</td><td>Int</td><td>Fires on gameplay key press</td></tr>
-    <tr><td>onKeyRelease(dir)</td><td>Int</td><td>Fires on gameplay key release</td></tr>
-    <tr><td>onRecalculateRating()</td><td>—</td><td>Fires when score rating is recalculated</td></tr>
-    <tr><td>onDestroy()</td><td>—</td><td>Final cleanup.</td></tr>
-  </tbody>
-</table>`,
-      },
-      {
-        id: "callbacks",
-        title: "Callback list",
-        kind: "prose",
-        body: `<table class="tbl">
-  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
-  <tbody>
-    <tr><td>onCreate()</td><td>—</td><td>Set up sprites, tweens and state here.</td></tr>
-    <tr><td>onCreatePost()</td><td>—</td><td>Fires after create() is fully done.</td></tr>
-    <tr><td>onNew()</td><td>—</td><td>Fires in constructor before create.</td></tr>
-    <tr><td>onNewPost()</td><td>—</td><td>Fires after constructor.</td></tr>
-    <tr><td>onUpdate(elapsed)</td><td>Float</td><td>Per-frame logic.</td></tr>
-    <tr><td>onUpdatePost(elapsed)</td><td>Float</td><td>Per-frame logic after super.update.</td></tr>
-    <tr><td>onStepHit()</td><td>—</td><td>Every quarter beat.</td></tr>
-    <tr><td>onBeatHit(beat)</td><td>Int</td><td>Every beat.</td></tr>
-    <tr><td>onSectionHit()</td><td>—</td><td>Every measure.</td></tr>
-    <tr><td>onTweenCompleted(tag)</td><td>String</td><td>Fires when a tween finishes.</td></tr>
-    <tr><td>onTimerCompleted(tag, loops, left)</td><td>String, Int, Int</td><td>Fires when a timer completes.</td></tr>
-    <tr><td>onSoundFinished(tag)</td><td>String</td><td>Fires when a tagged sound finishes.</td></tr>
-    <tr><td>onVideoFinished(tag)</td><td>String</td><td>Fires when a tagged video finishes playback.</td></tr>
-    <tr><td>onEvent(name, v1, v2)</td><td>String, String, String</td><td>Fires on chart events.</td></tr>
-    <tr><td>onCountdownStarted()</td><td>—</td><td>Fires when countdown begins.</td></tr>
-    <tr><td>onCountdownEnded()</td><td>—</td><td>Fires when countdown ends.</td></tr>
-    <tr><td>onEndSong()</td><td>—</td><td>Can return Function_Stop to prevent ending.</td></tr>
-    <tr><td>onNoteHit(noteData)</td><td>Int</td><td>Player hits a note.</td></tr>
-    <tr><td>onNoteMiss(dir)</td><td>Int</td><td>Player misses.</td></tr>
-    <tr><td>onGhostTap(dir)</td><td>Int</td><td>Player presses nothing.</td></tr>
-    <tr><td>onGameOver()</td><td>—</td><td>Fires on death.</td></tr>
-    <tr><td>onOpenSubState()</td><td>—</td><td>Fires when a substate opens.</td></tr>
-    <tr><td>onCloseSubState()</td><td>—</td><td>Fires when a substate closes.</td></tr>
-    <tr><td>goodNoteHit(noteData, note, sustain)</td><td>Int, Note, Bool</td><td>Fires when player hits a note (after hit)</td></tr>
-    <tr><td>opponentNoteHit(noteData, note, sustain)</td><td>Int, Note, Bool</td><td>Fires when opponent hits a note</td></tr>
-    <tr><td>goodNoteHitPre(noteData, note, sustain)</td><td>Int, Note, Bool</td><td>Fires before player note hit (can cancel)</td></tr>
-    <tr><td>opponentNoteHitPre(noteData, note, sustain)</td><td>Int, Note, Bool</td><td>Fires before opponent note hit (can cancel)</td></tr>
-    <tr><td>onSongStart()</td><td>—</td><td>Fires when song begins playing</td></tr>
-    <tr><td>onStartCountdown()</td><td>—</td><td>Fires when countdown is about to start</td></tr>
-    <tr><td>onCountdownTick(tick)</td><td>Int</td><td>Fires on each countdown tick</td></tr>
-    <tr><td>onPause()</td><td>—</td><td>Fires when game is paused</td></tr>
-    <tr><td>onGameOverStart()</td><td>—</td><td>Fires on game over start</td></tr>
-    <tr><td>onGameOverConfirm()</td><td>—</td><td>Fires on game over confirm (retry/exit)</td></tr>
-    <tr><td>onSpawnNote(noteData, note)</td><td>Int, Note</td><td>Fires when a note spawns</td></tr>
-    <tr><td>onKeyPress(dir)</td><td>Int</td><td>Fires on gameplay key press</td></tr>
-    <tr><td>onKeyRelease(dir)</td><td>Int</td><td>Fires on gameplay key release</td></tr>
-    <tr><td>onRecalculateRating()</td><td>—</td><td>Fires when score rating is recalculated</td></tr>
-    <tr><td>onDestroy()</td><td>—</td><td>Final cleanup.</td></tr>
-  </tbody>
-</table>`,
+        body: `The engine calls these functions in every script that defines them; a script that leaves one out is skipped. Callbacks marked as cancellable stop the engine's own action when a script returns <code>Function_Stop</code>.`,
         code: {
           lang: "lua",
           filename: "callbacks.lua",
@@ -251,14 +158,208 @@ end`,
     addLuaSprite('box')
 end
 
-function onBeatHit(beat)
-    print("BEAT " .. beat)
+function onBeatHit()
+    print("BEAT " .. curBeat)
 end
 
 function onDestroy()
     print("script unloaded")
 end`,
         },
+      },
+      {
+        id: "lifecycle",
+        title: "Lifecycle",
+        kind: "prose",
+        body: `Called on every scripted state and substate.
+
+<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onNew()</td><td>—</td><td>In the constructor, before create.</td></tr>
+    <tr><td>onNewPost()</td><td>—</td><td>After the constructor.</td></tr>
+    <tr><td>onCreate()</td><td>—</td><td>Set up sprites, tweens and state here.</td></tr>
+    <tr><td>onCreatePost()</td><td>—</td><td>After create() is done.</td></tr>
+    <tr><td>onUpdate(elapsed)</td><td>Float</td><td>Every frame, before the state updates.</td></tr>
+    <tr><td>onUpdatePost(elapsed)</td><td>Float</td><td>Every frame, after the state updates.</td></tr>
+    <tr><td>onOpenSubState()</td><td>—</td><td>A substate opens.</td></tr>
+    <tr><td>onCloseSubState()</td><td>—</td><td>A substate closes.</td></tr>
+    <tr><td>onDestroy()</td><td>—</td><td>The script is removed. Clean up here.</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "global",
+        title: "Game-wide",
+        kind: "prose",
+        body: `Sent to the current state and its open substate, whichever state that is.
+
+<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onStateCreatePre(state)</td><td>State</td><td>A new state is about to be created.</td></tr>
+    <tr><td>onStateSwitchPre()</td><td>—</td><td>The game is about to switch states.</td></tr>
+    <tr><td>onStateSwitchPost()</td><td>—</td><td>The game switched states.</td></tr>
+    <tr><td>onDrawPre()</td><td>—</td><td>Before the game draws a frame.</td></tr>
+    <tr><td>onDrawPost()</td><td>—</td><td>After the game draws a frame.</td></tr>
+    <tr><td>onFocusLost()</td><td>—</td><td>The window or tab lost focus.</td></tr>
+    <tr><td>onFocusGained()</td><td>—</td><td>The window or tab got focus back.</td></tr>
+    <tr><td>onGameResized(width, height)</td><td>Int, Int</td><td>The window was resized.</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "conductor",
+        title: "Conductor",
+        kind: "prose",
+        body: `Read <code>curStep</code>, <code>curBeat</code> and <code>curSection</code> for the position.
+
+<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onStepHit()</td><td>—</td><td>Every step (a quarter of a beat).</td></tr>
+    <tr><td>onBeatHit()</td><td>—</td><td>Every beat.</td></tr>
+    <tr><td>onSectionHit()</td><td>—</td><td>Every section.</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "song",
+        title: "Song",
+        kind: "prose",
+        body: `Called in PlayState.
+
+<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onStartCountdown()</td><td>—</td><td>The countdown is about to start. Return <code>Function_Stop</code> to cancel it.</td></tr>
+    <tr><td>onCountdownStarted()</td><td>—</td><td>The countdown started.</td></tr>
+    <tr><td>onCountdownTick(counter)</td><td>Int</td><td>Each countdown tick: 0 to 3 for "3, 2, 1, Go", then 4.</td></tr>
+    <tr><td>onSongStart()</td><td>—</td><td>The song starts playing.</td></tr>
+    <tr><td>onEndSong()</td><td>—</td><td>The song is ending. Return <code>Function_Stop</code> to cancel it.</td></tr>
+    <tr><td>onPause()</td><td>—</td><td>The game is about to pause. Return <code>Function_Stop</code> to cancel it.</td></tr>
+    <tr><td>onRecalculateRating()</td><td>—</td><td>The rating is about to be recalculated. Return <code>Function_Stop</code> to cancel it. Use it to set your own rating.</td></tr>
+    <tr><td>preUpdateScore()</td><td>—</td><td>The score text is about to update. Return <code>Function_Stop</code> to cancel it.</td></tr>
+    <tr><td>onUpdateScore()</td><td>—</td><td>The score text was updated.</td></tr>
+    <tr><td>onMoveCamera(target)</td><td>String</td><td>The camera moves to <code>"dad"</code>, <code>"boyfriend"</code> or <code>"gf"</code>.</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "notes",
+        title: "Notes",
+        kind: "prose",
+        body: `<code>id</code> is the note's index in the <code>notes</code> group, <code>data</code> its direction (0 to 3) and <code>type</code> its note type.
+
+<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onSpawnNote(id, data, type, sustain, strumTime)</td><td>Int, Int, String, Bool, Float</td><td>A note spawns.</td></tr>
+    <tr><td>goodNoteHitPre(id, data, type, sustain)</td><td>Int, Int, String, Bool</td><td>The player is about to hit a note.</td></tr>
+    <tr><td>goodNoteHit(id, data, type, sustain)</td><td>Int, Int, String, Bool</td><td>The player hit a note.</td></tr>
+    <tr><td>opponentNoteHitPre(id, data, type, sustain)</td><td>Int, Int, String, Bool</td><td>The opponent is about to hit a note.</td></tr>
+    <tr><td>opponentNoteHit(id, data, type, sustain)</td><td>Int, Int, String, Bool</td><td>The opponent hit a note.</td></tr>
+    <tr><td>noteMiss(id, data, type, sustain)</td><td>Int, Int, String, Bool</td><td>The player missed a note.</td></tr>
+    <tr><td>noteMissPress(direction)</td><td>Int</td><td>The player pressed with no note to hit and ghost tapping off.</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "input",
+        title: "Input",
+        kind: "prose",
+        body: `<code>direction</code> is 0 to 3. Button callbacks come from the touch controls, with the lane the button plays.
+
+<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onKeyPressPre(direction)</td><td>Int</td><td>A gameplay key is about to be handled. Return <code>Function_Stop</code> to cancel it.</td></tr>
+    <tr><td>onKeyPress(direction)</td><td>Int</td><td>A gameplay key was pressed.</td></tr>
+    <tr><td>onKeyReleasePre(direction)</td><td>Int</td><td>A gameplay key release is about to be handled. Return <code>Function_Stop</code> to cancel it.</td></tr>
+    <tr><td>onKeyRelease(direction)</td><td>Int</td><td>A gameplay key was released.</td></tr>
+    <tr><td>onGhostTap(direction)</td><td>Int</td><td>A key was pressed with no note to hit, whether or not ghost tapping is on.</td></tr>
+    <tr><td>onButtonPressPre(lane)</td><td>Int</td><td>A touch button is about to be handled.</td></tr>
+    <tr><td>onButtonPress(lane)</td><td>Int</td><td>A touch button was pressed.</td></tr>
+    <tr><td>onButtonReleasePre(lane)</td><td>Int</td><td>A touch button release is about to be handled.</td></tr>
+    <tr><td>onButtonRelease(lane)</td><td>Int</td><td>A touch button was released.</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "events",
+        title: "Chart events",
+        kind: "prose",
+        body: `<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onEventPushed(name, value1, value2, strumTime)</td><td>String, String, String, Float</td><td>An event is loaded from the chart.</td></tr>
+    <tr><td>eventEarlyTrigger(name, value1, value2, strumTime)</td><td>String, String, String, Float</td><td>Return how many milliseconds early the event should trigger.</td></tr>
+    <tr><td>onEvent(name, value1, value2, strumTime)</td><td>String, String, String, Float</td><td>An event triggers.</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "dialogue",
+        title: "Dialogue",
+        kind: "prose",
+        body: `<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onNextDialogue(count)</td><td>Int</td><td>The dialogue moved to its next line.</td></tr>
+    <tr><td>onSkipDialogue(count)</td><td>Int</td><td>The dialogue was skipped.</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "gameover",
+        title: "Game over",
+        kind: "prose",
+        body: `<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onGameOver()</td><td>—</td><td>The player is about to die. Return <code>Function_Stop</code> to cancel it.</td></tr>
+    <tr><td>onGameOverStart()</td><td>—</td><td>The game over screen started.</td></tr>
+    <tr><td>onGameOverMusicStart()</td><td>—</td><td>The game over music started.</td></tr>
+    <tr><td>onGameOverConfirm(retry)</td><td>Bool</td><td>The player confirmed: <code>true</code> to retry, <code>false</code> to leave.</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "finished",
+        title: "Tweens, timers, sounds and videos",
+        kind: "prose",
+        body: `<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onTweenCompleted(tag, vars)</td><td>String, String</td><td>A tagged tween finished. <code>vars</code> is the object it tweened.</td></tr>
+    <tr><td>onTimerCompleted(tag, loops, loopsLeft)</td><td>String, Int, Int</td><td>A tagged timer finished a loop.</td></tr>
+    <tr><td>onSoundFinished(tag)</td><td>String</td><td>A tagged sound finished.</td></tr>
+    <tr><td>onVideoFinished(tag)</td><td>String</td><td>A tagged video finished.</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "menus",
+        title: "Menus",
+        kind: "prose",
+        body: `Called in the menu states that have them.
+
+<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onStartIntro()</td><td>—</td><td>Title screen: the intro starts.</td></tr>
+    <tr><td>onSkipIntro()</td><td>—</td><td>Title screen: the intro was skipped.</td></tr>
+    <tr><td>onChangeSelection()</td><td>—</td><td>Main menu, Freeplay, pause menu and gameplay changers: the selection changed.</td></tr>
+    <tr><td>onChangeDifficulty()</td><td>—</td><td>Story menu and Freeplay: the difficulty changed.</td></tr>
+    <tr><td>onChangeWeek()</td><td>—</td><td>Story menu: the week changed.</td></tr>
+    <tr><td>onSelectWeek()</td><td>—</td><td>Story menu: a week was chosen.</td></tr>
+    <tr><td>onChangeSelectedMod()</td><td>—</td><td>Mods menu: the selected mod changed.</td></tr>
+    <tr><td>onChangeSelectedButton()</td><td>—</td><td>Mods menu: the selected button changed.</td></tr>
+    <tr><td>onReloadMods()</td><td>—</td><td>Mods menu: the mods are reloaded.</td></tr>
+    <tr><td>onOK()</td><td>—</td><td>Prompt: OK was pressed.</td></tr>
+    <tr><td>onNO()</td><td>—</td><td>Prompt: No was pressed.</td></tr>
+  </tbody>
+</table>`,
       },
     ],
   },
@@ -1214,7 +1315,7 @@ end`,
     playAnim('bf', 'idle')
 end
 
-function onNoteHit(noteData)
+function goodNoteHit(id, data, noteType, sustain)
     playAnim('bf', 'singUP', true)
 end`,
         },
@@ -1254,7 +1355,7 @@ end`,
     screenCenter('logo')
 end
 
-function onBeatHit(beat)
+function onBeatHit()
     startTween('logoGrow', 'logo', {scale = {x = 1.2, y = 1.2}}, 0.1, {ease = 'expoOut'})
     startTween('logoSettle', 'logo', {scale = {x = 1, y = 1}}, 0.3, {ease = 'quadOut'})
 end`,
@@ -1309,8 +1410,8 @@ end`,
     addLuaText('beatLabel')
 end
 
-function onBeatHit(beat)
-    setTextString('beatLabel', 'Beat: ' .. beat)
+function onBeatHit()
+    setTextString('beatLabel', 'Beat: ' .. curBeat)
 end`,
         },
       },
@@ -1335,8 +1436,8 @@ end`,
     setScrollFactor('hud_score', 0, 0)
 end
 
-function onBeatHit(beat)
-    setTextString('hud_score', 'Beat: ' .. beat)
+function onBeatHit()
+    setTextString('hud_score', 'Beat: ' .. curBeat)
 end`,
         },
       },
@@ -1390,7 +1491,7 @@ end`,
     setProperty('logo_glow.alpha', 0)
 end
 
-function onBeatHit(beat)
+function onBeatHit()
     setProperty('logo_glow.alpha', 1)
     doTweenAlpha('glowFade', 'logo_glow', 0, 0.35, 'expoOut')
 end`,
@@ -1413,8 +1514,8 @@ function onCreate()
     screenCenter('box')
 end
 
-function onBeatHit(beat)
-    local hex = palette[(beat % #palette) + 1]
+function onBeatHit()
+    local hex = palette[(curBeat % #palette) + 1]
     doTweenColor('boxColor', 'box', hex, 0.4, 'quadOut')
 end`,
         },
@@ -2135,6 +2236,68 @@ soundFadeIn('sfx_confirm', 0.5)` },
         returns: "Void",
         description: "Sets the pitch multiplier of a tagged sound.",
         code: { lang: "lua", source: `setSoundPitch('sfx_confirm', 1.5, true)` },
+      }),
+      {
+        id: "filters",
+        title: "Filters and loudness",
+        kind: "prose",
+        body: `Live effects on a playing sound. Each filter has a name of your choosing, stays on the sound when it loads another one, and is removed when the state changes. Filters do nothing on builds without miniaudio.
+
+<table class="tbl">
+  <thead><tr><th>Type</th><th>Arguments (a, b, c)</th><th>Properties</th></tr></thead>
+  <tbody>
+    <tr><td>lowpass, highpass</td><td>cutoff Hz, order (1)</td><td>cutoffFrequency</td></tr>
+    <tr><td>bandpass</td><td>cutoff Hz, order (2)</td><td>cutoffFrequency</td></tr>
+    <tr><td>notch</td><td>frequency Hz, q (1)</td><td>frequency, q</td></tr>
+    <tr><td>peak</td><td>frequency Hz, gain dB, q (1)</td><td>frequency, gainDB, q</td></tr>
+    <tr><td>lowshelf, highshelf</td><td>frequency Hz, gain dB, slope (1)</td><td>frequency, gainDB, shelfSlope</td></tr>
+    <tr><td>delay</td><td>seconds, decay (0.5)</td><td>decay</td></tr>
+    <tr><td>reverb</td><td>room size, damping, wet volume (0 to 1)</td><td>roomSize, damping, width, wetVolume, dryVolume, mode</td></tr>
+  </tbody>
+</table>`,
+      },
+      API({
+        id: "addSoundFilter",
+        signature: "addSoundFilter(tag, name, type, ?a, ?b, ?c)",
+        params: [["tag","String","A sound's tag, <code>''</code> or <code>'music'</code>/<code>'inst'</code> for the music, or <code>'vocals'</code>/<code>'opponentVocals'</code> in PlayState"],["name","String","Name for the filter, replacing any the sound has by that name"],["type","String","Filter type from the table above"],["a","Float","First argument","optional"],["b","Float","Second argument","optional"],["c","Float","Third argument","optional"]],
+        returns: "Bool",
+        description: "Adds a filter to a playing sound. Returns <code>false</code> if the sound or the type isn't found.",
+        code: { lang: "lua", source: `addSoundFilter('', 'muffle', 'lowpass', 800)` },
+      }),
+      API({
+        id: "setSoundFilter",
+        signature: "setSoundFilter(tag, name, property, value)",
+        params: [["tag","String","A sound's tag, <code>''</code> or <code>'music'</code>/<code>'inst'</code> for the music, or <code>'vocals'</code>/<code>'opponentVocals'</code> in PlayState"],["name","String","The filter's name"],["property","String","Property from the table above"],["value","Float","New value"]],
+        returns: "Bool",
+        description: "Changes a property of a sound's filter. Returns <code>false</code> if the filter doesn't have it.",
+        code: { lang: "lua", source: `setSoundFilter('', 'muffle', 'cutoffFrequency', 2000)` },
+      }),
+      API({
+        id: "getSoundFilter",
+        signature: "getSoundFilter(tag, name, property)",
+        params: [["tag","String","A sound's tag, <code>''</code> or <code>'music'</code>/<code>'inst'</code> for the music, or <code>'vocals'</code>/<code>'opponentVocals'</code> in PlayState"],["name","String","The filter's name"],["property","String","Property from the table above"]],
+        returns: "Float",
+        description: "Returns a property of a sound's filter, or 0 if it isn't found.",
+        code: { lang: "lua", source: `local cutoff = getSoundFilter('', 'muffle', 'cutoffFrequency')` },
+      }),
+      API({
+        id: "removeSoundFilter",
+        signature: "removeSoundFilter(tag, ?name)",
+        params: [["tag","String","A sound's tag, <code>''</code> or <code>'music'</code>/<code>'inst'</code> for the music, or <code>'vocals'</code>/<code>'opponentVocals'</code> in PlayState"],["name","String","The filter to remove; all of the sound's filters without one","optional"]],
+        returns: "Void",
+        description: "Removes a filter from a sound, or all of its filters.",
+        code: { lang: "lua", source: `removeSoundFilter('', 'muffle')` },
+      }),
+      API({
+        id: "getSoundPeak",
+        signature: "getSoundPeak(tag, ?channel)",
+        params: [["tag","String","A sound's tag, <code>''</code> or <code>'music'</code>/<code>'inst'</code> for the music, or <code>'vocals'</code>/<code>'opponentVocals'</code> in PlayState"],["channel","Int","0 for the left channel, 1 for the right, both otherwise","default -1"]],
+        returns: "Float",
+        description: "How loud a sound is right now, from 0 to 1, before its volume: the loudest sample of the last few milliseconds the device played.",
+        code: { lang: "lua", source: `function onUpdate(elapsed)
+    local peak = getSoundPeak('')
+    setProperty('speaker.scale.x', 1 + peak * 0.2)
+end` },
       }),
     ],
   },

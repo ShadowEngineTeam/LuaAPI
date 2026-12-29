@@ -51,6 +51,7 @@ const NAV = [
     title: "Guides",
     items: [
       { id: "examples", label: "Examples" },
+      { id: "old-mods", label: "Older Psych Mods" },
       { id: "faq", label: "FAQ" },
     ],
   },
@@ -73,7 +74,17 @@ const PAGES = {
         kind: "prose",
         body: `Shadow Engine is a <strong>Friday Night Funkin'-style rhythm-game engine</strong> with a built-in Lua scripting layer. Scripts can create sprites, tween their properties, read and write engine state via reflection, and hook into the conductor as the song plays.
 
-Scripts live under <code>scripts/</code>, <code>stages/</code>, <code>characters/</code>, and other folders, loaded at runtime.`,
+<table class="tbl">
+  <thead><tr><th>Folder</th><th>When its scripts run</th></tr></thead>
+  <tbody>
+    <tr><td><code>scripts/</code></td><td>In every song</td></tr>
+    <tr><td><code>data/song-name/</code></td><td>In that song</td></tr>
+    <tr><td><code>stages/</code>, <code>characters/</code>, <code>custom_events/</code>, <code>custom_notetypes/</code></td><td>When the stage, character, event or note type with their name is used</td></tr>
+    <tr><td><code>statescripts/</code></td><td>In the menu or state with their name, like <code>statescripts/FreeplayState.lua</code></td></tr>
+    <tr><td><code>substatescripts/</code></td><td>In the submenu with their name, like <code>substatescripts/PauseSubState.lua</code></td></tr>
+    <tr><td><code>data/global/</code></td><td>All the time, in every state</td></tr>
+  </tbody>
+</table>`,
       },
     ],
   },
@@ -176,8 +187,7 @@ end`,
 <table class="tbl">
   <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td>onNew()</td><td>—</td><td>In the constructor, before create.</td></tr>
-    <tr><td>onNewPost()</td><td>—</td><td>After the constructor.</td></tr>
+    <tr><td>new(...)</td><td>the <code>args</code></td><td>Only in a scripted state or substate: what it was opened with.</td></tr>
     <tr><td>onCreate()</td><td>—</td><td>Set up sprites, tweens and state here.</td></tr>
     <tr><td>onCreatePost()</td><td>—</td><td>After create() is done.</td></tr>
     <tr><td>onUpdate(elapsed)</td><td>Float</td><td>Every frame, before the state updates.</td></tr>
@@ -197,7 +207,7 @@ end`,
 <table class="tbl">
   <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td>onStateCreatePre(state)</td><td>State</td><td>A new state is about to be created.</td></tr>
+    <tr><td>onStateCreatePre(state)</td><td>State</td><td>A new state is about to be created. Only for global scripts, as the state has no scripts yet.</td></tr>
     <tr><td>onStateSwitchPre()</td><td>—</td><td>The game is about to switch states.</td></tr>
     <tr><td>onStateSwitchPost()</td><td>—</td><td>The game switched states.</td></tr>
     <tr><td>onDrawPre()</td><td>—</td><td>Before the game draws a frame.</td></tr>
@@ -238,6 +248,9 @@ end`,
     <tr><td>onSongStart()</td><td>—</td><td>The song starts playing.</td></tr>
     <tr><td>onEndSong()</td><td>—</td><td>The song is ending. Return <code>Function_Stop</code> to cancel it.</td></tr>
     <tr><td>onPause()</td><td>—</td><td>The game is about to pause. Return <code>Function_Stop</code> to cancel it.</td></tr>
+    <tr><td>onPausePost()</td><td>—</td><td>The game paused.</td></tr>
+    <tr><td>onResume()</td><td>—</td><td>The game is about to go on.</td></tr>
+    <tr><td>onResumePost()</td><td>—</td><td>The game goes on.</td></tr>
     <tr><td>onRecalculateRating()</td><td>—</td><td>The rating is about to be recalculated. Return <code>Function_Stop</code> to cancel it. Use it to set your own rating.</td></tr>
     <tr><td>preUpdateScore()</td><td>—</td><td>The score text is about to update. Return <code>Function_Stop</code> to cancel it.</td></tr>
     <tr><td>onUpdateScore()</td><td>—</td><td>The score text was updated.</td></tr>
@@ -305,6 +318,8 @@ end`,
         body: `<table class="tbl">
   <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
   <tbody>
+    <tr><td>onDialogueStart()</td><td>—</td><td>A pixel conversation started.</td></tr>
+    <tr><td>onDialogueEnd()</td><td>—</td><td>A pixel conversation ended.</td></tr>
     <tr><td>onNextDialogue(count)</td><td>Int</td><td>The dialogue moved to its next line.</td></tr>
     <tr><td>onSkipDialogue(count)</td><td>Int</td><td>The dialogue was skipped.</td></tr>
   </tbody>
@@ -388,7 +403,7 @@ addLuaSprite('logo')` },
       API({
         id: "makeAnimatedLuaSprite",
         signature: "makeAnimatedLuaSprite(tag, ?image, ?x, ?y, ?spriteType, ?swfMode, ?cacheOnLoad)",
-        params: [["tag","String","Unique sprite identifier"],["image","String","Image path (no extension)","optional"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"],["spriteType","String","<code>'sparrow'</code>, <code>'packer'</code>, or <code>'aseprite'</code>","default 'sparrow'"],["swfMode","Bool","SWF-style animation mode","default false"],["cacheOnLoad","Bool","Cache frames on load","default false"]],
+        params: [["tag","String","Unique sprite identifier"],["image","String","Image path (no extension)","optional"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"],["spriteType","String","<code>'auto'</code> (finds out itself), <code>'sparrow'</code>, <code>'packer'</code>, <code>'aseprite'</code> or <code>'texture'</code> (an Adobe Animate texture atlas folder)","default 'auto'"],["swfMode","Bool","SWF-style animation mode","default false"],["cacheOnLoad","Bool","Cache frames on load","default false"]],
         returns: "Void",
         description: "Creates an animated sprite from a sparrow/packer/aseprite atlas. Use <code>addAnimationByPrefix</code> etc. to define animations.",
         code: { lang: "lua", source: `makeAnimatedLuaSprite('bf', 'characters/bf', 400, 300, 'sparrow')
@@ -398,7 +413,7 @@ addAnimationByPrefix('bf', 'idle', 'BF idle dance', 24, true)` },
       API({
         id: "makeGraphic",
         signature: "makeGraphic(obj, ?width, ?height, ?color)",
-        params: [["obj","String","Sprite tag"],["width","Int","Rectangle width","default 100"],["height","Int","Rectangle height","default 100"],["color","String","Fill color hex (<code>'RRGGBB'</code>)","default 'FFFFFF'"]],
+        params: [["obj","String","Sprite tag"],["width","Int","Rectangle width","default 256"],["height","Int","Rectangle height","default 256"],["color","String","Fill color hex (<code>'RRGGBB'</code>)","default 'FFFFFF'"]],
         returns: "Void",
         description: "Replaces the sprite's graphic with a solid-color rectangle. Useful for overlay boxes, bars, and placeholders.",
         code: { lang: "lua", source: `makeLuaSprite('box')
@@ -417,7 +432,7 @@ addLuaSprite('bg')` },
       API({
         id: "removeLuaSprite",
         signature: "removeLuaSprite(tag, ?destroy)",
-        params: [["tag","String","Sprite tag to remove"],["destroy","Bool","If true, also destroys the sprite","default false"]],
+        params: [["tag","String","Sprite tag to remove"],["destroy","Bool","If true, also destroys the sprite","default true"]],
         returns: "Void",
         description: "Removes a sprite from the display list. Optionally destroys it.",
         code: { lang: "lua", source: `removeLuaSprite('old_bg', true)` },
@@ -475,7 +490,7 @@ screenCenter('logo', 'x')     -- horizontal only` },
       API({
         id: "setGraphicSize",
         signature: "setGraphicSize(obj, x, ?y, ?updateHitbox)",
-        params: [["obj","String","Sprite tag"],["x","Int","Target width in pixels"],["y","Int","Target height (omitted = square)","optional"],["updateHitbox","Bool","Recalculate hitbox after resize","default false"]],
+        params: [["obj","String","Sprite tag"],["x","Int","Target width in pixels"],["y","Int","Target height, <code>0</code> keeps the proportions","default 0"],["updateHitbox","Bool","Recalculate hitbox after resize","default true"]],
         returns: "Void",
         description: "Sets the sprite's pixel dimensions directly.",
         code: { lang: "lua", source: `setGraphicSize('logo', 320, 240, true)` },
@@ -483,7 +498,7 @@ screenCenter('logo', 'x')     -- horizontal only` },
       API({
         id: "scaleObject",
         signature: "scaleObject(obj, x, y, ?updateHitbox)",
-        params: [["obj","String","Sprite tag"],["x","Float","Horizontal scale multiplier"],["y","Float","Vertical scale multiplier"],["updateHitbox","Bool","Recalculate hitbox after scaling","default false"]],
+        params: [["obj","String","Sprite tag"],["x","Float","Horizontal scale multiplier"],["y","Float","Vertical scale multiplier"],["updateHitbox","Bool","Recalculate hitbox after scaling","default true"]],
         returns: "Void",
         description: "Scales the sprite by a multiplier. <code>1.0</code> = original size, <code>2.0</code> = double.",
         code: { lang: "lua", source: `scaleObject('logo', 1.5, 1.5, true)` },
@@ -617,10 +632,20 @@ end` },
       API({
         id: "loadFrames",
         signature: "loadFrames(variable, image, ?spriteType)",
-        params: [["variable","String","Sprite tag"],["image","String","Image path (no extension)"],["spriteType","String","<code>'sparrow'</code>, <code>'packer'</code>, or <code>'aseprite'</code>","default 'sparrow'"]],
+        params: [["variable","String","Sprite tag"],["image","String","Image path (no extension)"],["spriteType","String","<code>'auto'</code> (finds out itself), <code>'sparrow'</code>, <code>'packer'</code>, <code>'aseprite'</code> or <code>'texture'</code> (an Adobe Animate texture atlas folder)","default 'auto'"]],
         returns: "Void",
         description: "Loads animated frames onto an existing sprite from an atlas.",
         code: { lang: "lua", source: `loadFrames('bf', 'characters/bf')` },
+      }),
+      API({
+        id: "loadMultipleFrames",
+        signature: "loadMultipleFrames(variable, images)",
+        params: [["variable","String","Sprite tag"],["images","Table","Image paths (no extension)"]],
+        returns: "Void",
+        description: "Gives a sprite the frames of several atlases at once.",
+        code: { lang: "lua", source: `makeLuaSprite('dancer')
+loadMultipleFrames('dancer', {'dancer/idle', 'dancer/moves'})
+addAnimationByPrefix('dancer', 'idle', 'idle')` },
       }),
       {
         id: "utility",
@@ -671,7 +696,7 @@ addAnimationByPrefix('bf', 'singUP', 'BF notes up', 24, false)` },
       API({
         id: "addAnimation",
         signature: "addAnimation(obj, name, frames, ?framerate, ?loop)",
-        params: [["obj","String","Sprite tag"],["name","String","Animation name"],["frames","Table","Array of frame indices, e.g. <code>{0,1,2,3}</code>"],["framerate","Int","Frames per second","default 24"],["loop","Bool","Whether the animation loops","default true"]],
+        params: [["obj","String","Sprite tag"],["name","String","Animation name"],["frames","Table or String","Frame indices, e.g. <code>{0,1,2,3}</code> or <code>'0,1,2,3'</code>"],["framerate","Int","Frames per second","default 24"],["loop","Bool","Whether the animation loops","default true"]],
         returns: "Void",
         description: "Adds an animation by specifying exact frame indices.",
         code: { lang: "lua", source: `addAnimation('bf', 'blink', {0, 1}, 4, false)` },
@@ -679,7 +704,7 @@ addAnimationByPrefix('bf', 'singUP', 'BF notes up', 24, false)` },
       API({
         id: "addAnimationByIndices",
         signature: "addAnimationByIndices(obj, name, prefix, indices, ?framerate, ?loop)",
-        params: [["obj","String","Sprite tag"],["name","String","Animation name"],["prefix","String","Frame prefix"],["indices","String","Comma-separated frame indices, e.g. <code>'0,2,4,6'</code>"],["framerate","Int","FPS","default 24"],["loop","Bool","Looping","default true"]],
+        params: [["obj","String","Sprite tag"],["name","String","Animation name"],["prefix","String","Frame prefix"],["indices","String or Table","Frame indices, e.g. <code>'0,2,4,6'</code> or <code>{0, 2, 4, 6}</code>"],["framerate","Int","FPS","default 24"],["loop","Bool","Looping","default false"]],
         returns: "Void",
         description: "Adds an animation by prefix + comma-separated index string.",
         code: { lang: "lua", source: `addAnimationByIndices('bf', 'dodge', 'BF dodge', '0,3,5', 12, false)` },
@@ -881,8 +906,8 @@ startTween('spin', 'logo', {angle = 360}, 2.0, {type = 4})` },
       },
       API({
         id: "makeLuaText",
-        signature: "makeLuaText(tag, text, width, x, y)",
-        params: [["tag","String","Unique text identifier"],["text","String","Text content to display"],["width","Int","Field width in pixels (<code>0</code> = auto-size)"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"]],
+        signature: "makeLuaText(tag, ?text, ?width, ?x, ?y)",
+        params: [["tag","String","Unique text identifier"],["text","String","Text content to display","default ''"],["width","Int","Field width in pixels (<code>0</code> = auto-size)","default 0"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"]],
         returns: "Void",
         description: "Creates a text object. Text is not visible until <code>addLuaText</code> is called.",
         code: { lang: "lua", source: `makeLuaText('title', 'Hello World!', 0, 100, 50)
@@ -899,7 +924,7 @@ addLuaText('title')` },
       API({
         id: "removeLuaText",
         signature: "removeLuaText(tag, ?destroy)",
-        params: [["tag","String","Text tag to remove"],["destroy","Bool","If true, also destroys the text object","default false"]],
+        params: [["tag","String","Text tag to remove"],["destroy","Bool","If true, also destroys the text object","default true"]],
         returns: "Void",
         description: "Removes a text object from the display list. Optionally destroys it.",
         code: { lang: "lua", source: `removeLuaText('old_label', true)` },
@@ -1127,8 +1152,8 @@ end` },
       },
       API({
         id: "mouseClicked",
-        signature: "mouseClicked(button)",
-        params: [["button","String","<code>'left'</code>, <code>'middle'</code>, <code>'right'</code>"]],
+        signature: "mouseClicked(?button)",
+        params: [["button","String","<code>'left'</code>, <code>'middle'</code>, <code>'right'</code>","default 'left'"]],
         returns: "Bool",
         description: "Returns <code>true</code> on the frame a mouse button is clicked.",
         code: { lang: "lua", source: `if mouseClicked('left') then
@@ -1137,8 +1162,8 @@ end` },
       }),
       API({
         id: "mousePressed",
-        signature: "mousePressed(button)",
-        params: [["button","String","<code>'left'</code>, <code>'middle'</code>, <code>'right'</code>"]],
+        signature: "mousePressed(?button)",
+        params: [["button","String","<code>'left'</code>, <code>'middle'</code>, <code>'right'</code>","default 'left'"]],
         returns: "Bool",
         description: "Returns <code>true</code> while a mouse button is held.",
         code: { lang: "lua", source: `if mousePressed('left') then
@@ -1147,8 +1172,8 @@ end` },
       }),
       API({
         id: "mouseReleased",
-        signature: "mouseReleased(button)",
-        params: [["button","String","<code>'left'</code>, <code>'middle'</code>, <code>'right'</code>"]],
+        signature: "mouseReleased(?button)",
+        params: [["button","String","<code>'left'</code>, <code>'middle'</code>, <code>'right'</code>","default 'left'"]],
         returns: "Bool",
         description: "Returns <code>true</code> on the frame a mouse button is released.",
         code: { lang: "lua", source: `if mouseReleased('left') then
@@ -1157,16 +1182,16 @@ end` },
       }),
       API({
         id: "getMouseX",
-        signature: "getMouseX(camera)",
-        params: [["camera","String","Camera name: <code>'game'</code>, <code>'hud'</code>"]],
+        signature: "getMouseX(?camera)",
+        params: [["camera","String","Camera name: <code>'game'</code>, <code>'hud'</code>, <code>'other'</code>","optional"]],
         returns: "Float",
         description: "Returns the mouse's X position in world coordinates for the given camera.",
         code: { lang: "lua", source: `local mx = getMouseX('game')` },
       }),
       API({
         id: "getMouseY",
-        signature: "getMouseY(camera)",
-        params: [["camera","String","Camera name"]],
+        signature: "getMouseY(?camera)",
+        params: [["camera","String","Camera name: <code>'game'</code>, <code>'hud'</code>, <code>'other'</code>","optional"]],
         returns: "Float",
         description: "Returns the mouse's Y position in world coordinates for the given camera.",
         code: { lang: "lua", source: `local my = getMouseY('game')` },
@@ -1711,6 +1736,31 @@ print('current ms:', pos)` },
         code: { lang: "lua", source: `triggerEvent('Focus Camera', 'dad', '0.5')` },
       }),
       API({
+        id: "setSongTime",
+        signature: "setSongTime(time)",
+        params: [["time","Float","Position in milliseconds"]],
+        returns: "Void",
+        description: "Jumps to a position in the song.",
+        code: { lang: "lua", source: `setSongTime(30000)` },
+      }),
+      API({
+        id: "changeNoteSkin",
+        signature: "changeNoteSkin(player, skin)",
+        params: [["player","Bool","<code>true</code> for the player, <code>false</code> for the opponent"],["skin","String","Image path of the skin"]],
+        returns: "Void",
+        description: "Changes the note skin of one side during the song.",
+        code: { lang: "lua", source: `changeNoteSkin(false, 'noteSkins/NOTE_assets-chip')` },
+      }),
+      API({
+        id: "updateScoreText",
+        signature: "updateScoreText()",
+        params: [],
+        returns: "Void",
+        description: "Updates the score text now.",
+        code: { lang: "lua", source: `setScore(1000)
+updateScoreText()` },
+      }),
+      API({
         id: "setHealthBarColors",
         signature: "setHealthBarColors(left, right)",
         params: [["left","String","Left (opponent) health bar hex color"],["right","String","Right (player) health bar hex color"]],
@@ -1809,6 +1859,8 @@ end` },
     <tr><td>luaDebugMode</td><td>Bool</td><td>Scripting</td><td>Shows errors on screen</td></tr>
     <tr><td>luaDeprecatedWarnings</td><td>Bool</td><td>Scripting</td><td>Deprecation warnings</td></tr>
     <tr><td>scriptName</td><td>String</td><td>Scripting</td><td>Current script path</td></tr>
+    <tr><td>modFolder</td><td>String</td><td>Scripting</td><td>Folder of the mod the script is in</td></tr>
+    <tr><td>scoreZoom</td><td>Bool</td><td>Settings</td><td>Score text zooms on hits</td></tr>
     <tr><td>modFolder</td><td>String</td><td>Scripting</td><td>Mod folder name</td></tr>
     <tr><td>currentModDirectory</td><td>String</td><td>Scripting</td><td>Active mod directory</td></tr>
     <tr><td>version</td><td>String</td><td>Engine</td><td>Psych Engine version</td></tr>
@@ -1823,6 +1875,8 @@ end` },
     <tr><td>songLength</td><td>Int</td><td>Song</td><td>Duration in ms</td></tr>
     <tr><td>startedCountdown</td><td>Bool</td><td>Song</td><td>Countdown started?</td></tr>
     <tr><td>seenCutscene</td><td>Bool</td><td>Song</td><td>Cutscene already played?</td></tr>
+    <tr><td>loadedSongName</td><td>String</td><td>Song</td><td>Name of the loaded song</td></tr>
+    <tr><td>loadedSongPath</td><td>String</td><td>Song</td><td>Its folder name</td></tr>
     <tr><td>inGameOver</td><td>Bool</td><td>Song</td><td>On game over screen?</td></tr>
     <tr><td>hasVocals</td><td>Bool</td><td>Song</td><td>Song has vocals?</td></tr>
     <tr><td>curStage</td><td>String</td><td>Chart</td><td>Current stage name</td></tr>
@@ -1849,6 +1903,9 @@ end` },
     <tr><td>rating</td><td>Float</td><td>Score</td><td>0-1 percentage</td></tr>
     <tr><td>ratingName</td><td>String</td><td>Score</td><td>Sick!/Good/etc.</td></tr>
     <tr><td>ratingFC</td><td>String</td><td>Score</td><td>FC status</td></tr>
+    <tr><td>totalPlayed</td><td>Int</td><td>Score</td><td>Notes that counted for the rating</td></tr>
+    <tr><td>totalNotesHit</td><td>Float</td><td>Score</td><td>How well they were hit, added up</td></tr>
+    <tr><td>deaths</td><td>Int</td><td>Score</td><td>Times the player died in this song</td></tr>
     <tr><td>healthGainMult</td><td>Float</td><td>Modifier</td><td>Health gain multiplier</td></tr>
     <tr><td>healthLossMult</td><td>Float</td><td>Modifier</td><td>Health loss multiplier</td></tr>
     <tr><td>playbackRate</td><td>Float</td><td>Modifier</td><td>Song speed</td></tr>
@@ -1883,6 +1940,8 @@ end` },
     <tr><td>cameraX</td><td>Float</td><td>Camera</td><td>Camera X position</td></tr>
     <tr><td>cameraY</td><td>Float</td><td>Camera</td><td>Camera Y position</td></tr>
     <tr><td>difficultyPath</td><td>String</td><td>Difficulty</td><td>Lowercase difficulty with hyphen prefix</td></tr>
+    <tr><td>difficultyNameTranslation</td><td>String</td><td>Difficulty</td><td>Same as <code>difficultyName</code></td></tr>
+    <tr><td>isErect</td><td>Bool</td><td>Difficulty</td><td>Playing an Erect or Nightmare chart</td></tr>
     <tr><td>defaultPlayerStrumX0-3</td><td>Float</td><td>Strum</td><td>Default player strum X positions (0=left,1=down,2=up,3=right)</td></tr>
     <tr><td>defaultPlayerStrumY0-3</td><td>Float</td><td>Strum</td><td>Default player strum Y positions</td></tr>
     <tr><td>defaultOpponentStrumX0-3</td><td>Float</td><td>Strum</td><td>Default opponent strum X positions</td></tr>
@@ -1900,6 +1959,42 @@ end` },
   },
 
   /* ---------------- FAQ ---------------- */
+  "old-mods": {
+    title: "Older Psych Mods",
+    category: "Guides",
+    sections: [
+      {
+        id: "works",
+        title: "What works",
+        kind: "prose",
+        body: `Mods made for Psych Engine 0.6.3, 0.7 and 1.0 can go on using their names:
+
+<table class="tbl">
+  <thead><tr><th>Old</th><th>Now</th></tr></thead>
+  <tbody>
+    <tr><td><code>getPropertyFromClass('ClientPrefs', 'downScroll')</code></td><td><code>getPropertyFromClass('backend.ClientPrefs', 'data.downScroll')</code></td></tr>
+    <tr><td><code>'PlayState'</code>, <code>'Note'</code>, <code>'CoolUtil'</code>...</td><td><code>'states.PlayState'</code>, <code>'objects.Note'</code>, <code>'backend.CoolUtil'</code>...</td></tr>
+    <tr><td><code>camFollowPos</code></td><td><code>setCameraScroll</code>, <code>getCameraScrollX</code>, <code>getCameraScrollY</code></td></tr>
+    <tr><td><code>healthBarBG</code>, <code>timeBarBG</code></td><td><code>healthBar.bg</code>, <code>timeBar.bg</code></td></tr>
+    <tr><td><code>sicks</code>, <code>goods</code>, <code>bads</code>, <code>shits</code></td><td><code>ratingsData[0].hits</code> to <code>ratingsData[3].hits</code></td></tr>
+    <tr><td><code>debugPrint(a, b, c, d, e)</code></td><td><code>debugPrint(text, color)</code></td></tr>
+  </tbody>
+</table>
+
+Note skins and splashes outside of <code>noteSkins/</code> and <code>noteSplashes/</code> keep their own colors. Put the ones the color settings should change into those folders.`,
+      },
+      {
+        id: "not",
+        title: "What does not",
+        kind: "prose",
+        body: `<ul>
+  <li><strong>Achievements and translations</strong> do not exist here. Their functions do nothing, so scripts go on.</li>
+  <li><strong><code>os.execute</code>, <code>os.getenv</code>, <code>os.exit</code> and <code>io.open</code></strong> do nothing, as mods should not control the computer. Use <code>getTextFromFile</code> and <code>saveFile</code> for files.</li>
+</ul>`,
+      },
+    ],
+  },
+
   "faq": {
     title: "FAQ",
     category: "Guides",
@@ -1969,8 +2064,8 @@ local hp = getProperty('health')` },
       }),
       API({
         id: "setProperty",
-        signature: "setProperty(variable, value, ?allowMaps)",
-        params: [["variable","String","Property name or dotted path"],["value","Dynamic","New value"],["allowMaps","Bool","Allow indexing into <code>Map</code> fields","default false"]],
+        signature: "setProperty(variable, value, ?allowMaps, ?allowInstances)",
+        params: [["variable","String","Property name or dotted path"],["value","Dynamic","New value"],["allowMaps","Bool","Allow indexing into <code>Map</code> fields","default false"],["allowInstances","Bool","The value is an object from <code>instanceArg</code>","default false"]],
         returns: "Dynamic — the value that was set",
         description: "Writes a property on the current state by name. Dotted paths walk into nested objects.",
         code: { lang: "lua", source: `setProperty('boyfriend.x', 770)
@@ -1979,7 +2074,7 @@ setProperty('health', 2)` },
       API({
         id: "getPropertyFromClass",
         signature: "getPropertyFromClass(classVar, variable, ?allowMaps)",
-        params: [["classVar","String","Class name. <code>'ClientPrefs'</code>, <code>'Conductor'</code>, <code>'PlayState'</code>, <code>'GameOverSubstate'</code> are auto-resolved; otherwise use the full package path"],["variable","String","Static field name or dotted path"],["allowMaps","Bool","Allow <code>Map</code> indexing","default false"]],
+        params: [["classVar","String","Class name. The package can be left out for the engine's own classes, like <code>'PlayState'</code>, and settings work as <code>'ClientPrefs', 'downScroll'</code>"],["variable","String","Static field name or dotted path"],["allowMaps","Bool","Allow <code>Map</code> indexing","default false"]],
         returns: "Dynamic",
         description: "Reads a static field from a Haxe class. <code>'ClientPrefs'</code> fields are read from <code>ClientPrefs.data</code> automatically.",
         code: { lang: "lua", source: `local down = getPropertyFromClass('ClientPrefs', 'downScroll')
@@ -1987,8 +2082,8 @@ local beat = getPropertyFromClass('Conductor', 'curBeat')` },
       }),
       API({
         id: "setPropertyFromClass",
-        signature: "setPropertyFromClass(classVar, variable, value, ?allowMaps)",
-        params: [["classVar","String","Class name (short names auto-resolved)"],["variable","String","Static field name or dotted path"],["value","Dynamic","New value"],["allowMaps","Bool","Allow <code>Map</code> indexing","default false"]],
+        signature: "setPropertyFromClass(classVar, variable, value, ?allowMaps, ?allowInstances)",
+        params: [["classVar","String","Class name (short names auto-resolved)"],["variable","String","Static field name or dotted path"],["value","Dynamic","New value"],["allowMaps","Bool","Allow <code>Map</code> indexing","default false"],["allowInstances","Bool","The value is an object from <code>instanceArg</code>","default false"]],
         returns: "Dynamic — the value that was set",
         description: "Writes a static field on a Haxe class.",
         code: { lang: "lua", source: `setPropertyFromClass('GameOverSubstate', 'characterName', 'bf-dead')` },
@@ -2009,8 +2104,8 @@ local beat = getPropertyFromClass('Conductor', 'curBeat')` },
       }),
       API({
         id: "setPropertyFromGroup",
-        signature: "setPropertyFromGroup(obj, index, variable, value, ?allowMaps)",
-        params: [["obj","String","Group or array name"],["index","Int","Member index"],["variable","Dynamic","Field name (String) or Int array index"],["value","Dynamic","New value"],["allowMaps","Bool","Allow <code>Map</code> indexing","default false"]],
+        signature: "setPropertyFromGroup(obj, index, variable, value, ?allowMaps, ?allowInstances)",
+        params: [["obj","String","Group or array name"],["index","Int","Member index"],["variable","Dynamic","Field name (String) or Int array index"],["value","Dynamic","New value"],["allowMaps","Bool","Allow <code>Map</code> indexing","default false"],["allowInstances","Bool","The value is an object from <code>instanceArg</code>","default false"]],
         returns: "Dynamic — the value that was set",
         description: "Writes a property on a single member of a group or array.",
         code: { lang: "lua", source: `setPropertyFromGroup('strumLineNotes', 0, 'x', 100)` },
@@ -2026,8 +2121,8 @@ addToGroup('myGroup', 'star')` },
       }),
       API({
         id: "removeFromGroup",
-        signature: "removeFromGroup(obj, index, ?dontDestroy)",
-        params: [["obj","String","Group or array name"],["index","Int","Member index to remove"],["dontDestroy","Bool","Keep the object alive after removing (don't call <code>destroy()</code>)","default false"]],
+        signature: "removeFromGroup(obj, ?index, ?tag, ?destroy)",
+        params: [["obj","String","Group or array name"],["index","Int","Member index to remove","default -1"],["tag","String","Remove the object with this tag instead of the index. <code>true</code> here keeps the object, as in older versions","optional"],["destroy","Bool","Also destroy it","default true"]],
         returns: "Void",
         description: "Removes the member at <code>index</code> from a group or array. By default the removed object is destroyed.",
         code: { lang: "lua", source: `removeFromGroup('notes', 0)` },
@@ -2111,8 +2206,8 @@ addInstance('ring')` },
       }),
       API({
         id: "playSound",
-        signature: "playSound(sound, ?volume, ?tag)",
-        params: [["sound","String","Sound file path under <code>sounds/</code> (no extension)"],["volume","Float","Volume 0–1","default 1"],["tag","String","Tag to track the sound; fires <code>onSoundFinished(tag)</code> when it ends and lets you control it later","optional"]],
+        signature: "playSound(sound, ?volume, ?tag, ?loop)",
+        params: [["sound","String","Sound file path under <code>sounds/</code> (no extension)"],["volume","Float","Volume 0–1","default 1"],["tag","String","Tag to track the sound; fires <code>onSoundFinished(tag)</code> when it ends and lets you control it later","optional"],["loop","Bool","Play it again and again","default false"]],
         returns: "Void",
         description: "Plays a sound effect. Without a tag it's fire-and-forget; with a tag it can be stopped, paused, faded, or queried. Re-using a tag stops the previous sound first.",
         code: { lang: "lua", source: `playSound('cancelMenu', 0.8)
@@ -2341,11 +2436,59 @@ setObjectCamera('logo', 'overlay')` },
       }),
       API({
         id: "cameraFade",
-        signature: "cameraFade(camera, color, duration, forced)",
-        params: [["camera","String","Camera name or custom tag"],["color","String","Target color hex (<code>'RRGGBB'</code>)"],["duration","Float","Fade length in seconds"],["forced","Bool","Restart the fade even if one is already playing"]],
+        signature: "cameraFade(camera, color, duration, forced, ?fadeOut)",
+        params: [["camera","String","Camera name or custom tag"],["color","String","Target color hex (<code>'RRGGBB'</code>)"],["duration","Float","Fade length in seconds"],["forced","Bool","Restart the fade even if one is already playing"],["fadeOut","Bool","Fade from the color instead of to it","default false"]],
         returns: "Void",
         description: "Fades a camera to a solid color and holds it there.",
         code: { lang: "lua", source: `cameraFade('game', '000000', 1, true)` },
+      }),
+      API({
+        id: "setCameraScroll",
+        signature: "setCameraScroll(x, y)",
+        params: [["x","Float","X position"],["y","Float","Y position"]],
+        returns: "Void",
+        description: "Puts the middle of the game camera at a position at once. It goes on moving to its follow point.",
+        code: { lang: "lua", source: `setCameraScroll(640, 360)` },
+      }),
+      API({
+        id: "addCameraScroll",
+        signature: "addCameraScroll(?x, ?y)",
+        params: [["x","Float","How far on X","default 0"],["y","Float","How far on Y","default 0"]],
+        returns: "Void",
+        description: "Moves the game camera from where it is.",
+        code: { lang: "lua", source: `addCameraScroll(0, 50)` },
+      }),
+      API({
+        id: "getCameraScrollX",
+        signature: "getCameraScrollX()",
+        params: [],
+        returns: "Float",
+        description: "X position of the middle of the game camera. <code>getCameraScrollY()</code> is the same for Y.",
+        code: { lang: "lua", source: `local x, y = getCameraScrollX(), getCameraScrollY()` },
+      }),
+      API({
+        id: "setCameraFollowPoint",
+        signature: "setCameraFollowPoint(x, y)",
+        params: [["x","Float","X position"],["y","Float","Y position"]],
+        returns: "Void",
+        description: "Sets the point the game camera moves to.",
+        code: { lang: "lua", source: `setCameraFollowPoint(500, 300)` },
+      }),
+      API({
+        id: "addCameraFollowPoint",
+        signature: "addCameraFollowPoint(?x, ?y)",
+        params: [["x","Float","How far on X","default 0"],["y","Float","How far on Y","default 0"]],
+        returns: "Void",
+        description: "Moves the point the game camera moves to.",
+        code: { lang: "lua", source: `addCameraFollowPoint(100)` },
+      }),
+      API({
+        id: "getCameraFollowX",
+        signature: "getCameraFollowX()",
+        params: [],
+        returns: "Float",
+        description: "X position of the point the game camera moves to. <code>getCameraFollowY()</code> is the same for Y.",
+        code: { lang: "lua", source: `local x, y = getCameraFollowX(), getCameraFollowY()` },
       }),
       {
         id: "mouse",
@@ -3047,6 +3190,46 @@ runHaxeCode([[ trace(FlxBar); ]])` },
         code: { lang: "lua", source: `closeScriptedSubState()` },
       }),
       {
+        id: "custom-substate",
+        title: "Custom substates",
+        kind: "prose",
+        body: `The substate of Psych Engine mods. The scripts of the song control it, while a ScriptedSubState has scripts of its own.
+
+<table class="tbl">
+  <thead><tr><th>Callback</th><th>Parameters</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>onCustomSubstateCreate(name)</td><td>String</td><td>It opens. <code>onCustomSubstateCreatePost</code> is called after.</td></tr>
+    <tr><td>onCustomSubstateUpdate(name, elapsed)</td><td>String, Float</td><td>Every frame. <code>onCustomSubstateUpdatePost</code> is called after.</td></tr>
+    <tr><td>onCustomSubstateDestroy(name)</td><td>String</td><td>It closes.</td></tr>
+  </tbody>
+</table>`,
+      },
+      API({
+        id: "openCustomSubstate",
+        signature: "openCustomSubstate(name, ?pauseGame)",
+        params: [["name","String","Name the callbacks get"],["pauseGame","Bool","Also pause the song","default false"]],
+        returns: "Void",
+        description: "Opens a custom substate.",
+        code: { lang: "lua", source: `openCustomSubstate('shop', true)` },
+      }),
+      API({
+        id: "closeCustomSubstate",
+        signature: "closeCustomSubstate()",
+        params: [],
+        returns: "Bool — whether one was open",
+        description: "Closes the custom substate.",
+        code: { lang: "lua", source: `closeCustomSubstate()` },
+      }),
+      API({
+        id: "insertToCustomSubstate",
+        signature: "insertToCustomSubstate(tag, ?pos)",
+        params: [["tag","String","Object to put into the substate"],["pos","Int","Position in it. At the end if left out","default -1"]],
+        returns: "Bool",
+        description: "Puts an object into the custom substate, so it updates and shows there.",
+        code: { lang: "lua", source: `makeLuaSprite('menu', 'shop')
+insertToCustomSubstate('menu')` },
+      }),
+      {
         id: "example",
         title: "Worked example",
         kind: "prose",
@@ -3193,8 +3376,8 @@ flushSaveData('myMod')` },
       }),
       API({
         id: "deleteFile",
-        signature: "deleteFile(path, ?ignoreModFolders)",
-        params: [["path","String","File path to delete"],["ignoreModFolders","Bool","Skip mod folders and use the asset path","default false"]],
+        signature: "deleteFile(path, ?ignoreModFolders, ?absolute)",
+        params: [["path","String","File path to delete"],["ignoreModFolders","Bool","Skip mod folders and use the asset path","default false"],["absolute","Bool","Use the path as it is","default false"]],
         returns: "Bool — <code>true</code> if a file was deleted",
         description: "Deletes a file.",
         code: { lang: "lua", source: `deleteFile('saves/notes.txt')` },
@@ -3536,6 +3719,8 @@ addTouchPadCamera()` },
   <thead><tr><th>Variable</th><th>Description</th></tr></thead>
   <tbody>
     <tr><td><code>isAndroidTV</code></td><td>Is the device an Android TV?</td></tr>
+    <tr><td><code>isRooted</code></td><td>Is the device rooted?</td></tr>
+    <tr><td><code>isCharging</code></td><td>Is the device charging?</td></tr>
     <tr><td><code>isTablet</code></td><td>Is the device a tablet?</td></tr>
     <tr><td><code>isChromebook</code></td><td>Is the device a Chromebook?</td></tr>
     <tr><td><code>isDeXMode</code></td><td>Is Samsung DeX active?</td></tr>
@@ -3748,6 +3933,8 @@ end` },
     <tr><td><code>scaleLuaSprite(tag, x, y)</code></td><td><code>scaleObject(obj, x, y, ?updateHitbox)</code></td></tr>
     <tr><td><code>getPropertyLuaSprite(tag, variable)</code></td><td><code>getProperty(variable)</code></td></tr>
     <tr><td><code>setPropertyLuaSprite(tag, variable, value)</code></td><td><code>setProperty(variable, value)</code></td></tr>
+    <tr><td><code>makeFlxAnimateSprite(tag, ?x, ?y, ?folder)</code></td><td><code>makeAnimatedLuaSprite(tag, folder, x, y, 'texture')</code></td></tr>
+    <tr><td><code>loadAnimateAtlas(tag, folder)</code></td><td><code>loadFrames(tag, folder, 'texture')</code></td></tr>
     <tr><td><code>musicFadeIn(duration, ?fromValue, ?toValue)</code></td><td><code>soundFadeIn(?tag, duration, ?fromValue, ?toValue)</code></td></tr>
     <tr><td><code>musicFadeOut(duration, ?toValue)</code></td><td><code>soundFadeOut(?tag, duration, ?toValue)</code></td></tr>
   </tbody>

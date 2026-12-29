@@ -34,6 +34,8 @@ const NAV = [
       { id: "se-save", label: "Save Data" },
       { id: "se-file", label: "File I/O" },
       { id: "se-precache", label: "Precaching" },
+      { id: "se-window", label: "Window & Device" },
+      { id: "se-system", label: "os & io" },
       { id: "se-mobile", label: "Mobile Functions" },
       { id: "se-discord", label: "Discord RPC" },
       { id: "se-deprecated", label: "Deprecated Functions" },
@@ -349,6 +351,7 @@ end`,
     <tr><td>onTweenCompleted(tag, vars)</td><td>String, String</td><td>A tagged tween finished. <code>vars</code> is the object it tweened.</td></tr>
     <tr><td>onTimerCompleted(tag, loops, loopsLeft)</td><td>String, Int, Int</td><td>A tagged timer finished a loop.</td></tr>
     <tr><td>onSoundFinished(tag)</td><td>String</td><td>A tagged sound finished.</td></tr>
+    <tr><td>onTypeTextCompleted(tag)</td><td>String</td><td>A typed text is all there.</td></tr>
     <tr><td>onVideoFinished(tag)</td><td>String</td><td>A tagged video finished.</td></tr>
   </tbody>
 </table>`,
@@ -446,6 +449,60 @@ addLuaSprite('bg')` },
         code: { lang: "lua", source: `if luaSpriteExists('logo') then
     print('logo exists')
 end` },
+      }),
+      {
+        id: "special",
+        title: "Special sprites",
+        kind: "prose",
+        body: `They are used by their tag like any other: <code>addLuaSprite</code>, <code>setObjectCamera</code>, <code>setProperty</code> and <code>removeLuaSprite</code> work on them.`,
+      },
+      API({
+        id: "makeLuaBackdrop",
+        signature: "makeLuaBackdrop(tag, image, ?axes, ?spacingX, ?spacingY)",
+        params: [["tag","String","Unique sprite identifier"],["image","String","Image path (no extension)"],["axes","String","Where it repeats: <code>'x'</code>, <code>'y'</code> or <code>'xy'</code>","default 'xy'"],["spacingX","Float","Space between two images","default 0"],["spacingY","Float","Space between two images","default 0"]],
+        returns: "Void",
+        description: "Creates an image that repeats forever.",
+        code: { lang: "lua", source: `makeLuaBackdrop('clouds', 'clouds', 'x')
+addLuaSprite('clouds')
+setVelocity('clouds', 50)` },
+      }),
+      API({
+        id: "setVelocity",
+        signature: "setVelocity(obj, ?x, ?y)",
+        params: [["obj","String","Object to move"],["x","Float","Pixels per second","default 0"],["y","Float","Pixels per second","default 0"]],
+        returns: "Bool — whether the object exists",
+        description: "Keeps an object moving.",
+        code: { lang: "lua", source: `setVelocity('clouds', 50)` },
+      }),
+      API({
+        id: "makeSkewedLuaSprite",
+        signature: "makeSkewedLuaSprite(tag, ?image, ?x, ?y, ?skewX, ?skewY)",
+        params: [["tag","String","Unique sprite identifier"],["image","String","Image path (no extension)","optional"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"],["skewX","Float","Slant in degrees","default 0"],["skewY","Float","Slant in degrees","default 0"]],
+        returns: "Void",
+        description: "Creates a sprite that can be slanted. Change it with its <code>skew.x</code> and <code>skew.y</code>.",
+        code: { lang: "lua", source: `makeSkewedLuaSprite('floor', 'floor', 0, 500)
+addLuaSprite('floor')
+doTweenX('slant', 'floor.skew', 30, 1, 'quadOut')` },
+      }),
+      API({
+        id: "makeLuaTrail",
+        signature: "makeLuaTrail(tag, obj, ?length, ?delay, ?alpha, ?difference)",
+        params: [["tag","String","Unique trail identifier"],["obj","String","What gets the trail, like <code>'dad'</code>"],["length","Int","How many ghosts","default 4"],["delay","Float","Seconds between two ghosts","default 0.1"],["alpha","Float","Opacity of the first ghost","default 0.4"],["difference","Float","How much less every next one has","default 0.05"]],
+        returns: "Bool — whether the object exists",
+        description: "Puts a trail of ghosts behind a character or sprite. It shows at once, without <code>addLuaSprite</code>.",
+        code: { lang: "lua", source: `makeLuaTrail('dadTrail', 'dad')
+-- later
+removeLuaSprite('dadTrail')` },
+      }),
+      API({
+        id: "makeLuaVisualizer",
+        signature: "makeLuaVisualizer(tag, x, y, width, height, ?bars, ?color, ?sound)",
+        params: [["tag","String","Unique sprite identifier"],["x","Float","X position"],["y","Float","Y position"],["width","Float","Width of all bars together"],["height","Float","Height of a bar at full loudness"],["bars","Int","How many","default 16"],["color","String","Color hex","default 'FFFFFF'"],["sound","String","Tag of a sound, or <code>'vocals'</code>. The music if left out","optional"]],
+        returns: "Void",
+        description: "Creates bars that move with the music.",
+        code: { lang: "lua", source: `makeLuaVisualizer('bars', 440, 500, 400, 120, 24, 'FFCC00')
+setObjectCamera('bars', 'hud')
+addLuaSprite('bars', true)` },
       }),
       {
         id: "transforms",
@@ -928,6 +985,47 @@ addLuaText('title')` },
         returns: "Void",
         description: "Removes a text object from the display list. Optionally destroys it.",
         code: { lang: "lua", source: `removeLuaText('old_label', true)` },
+      }),
+      {
+        id: "typed",
+        title: "Typed text",
+        kind: "prose",
+        body: `A text that appears letter by letter. The other text functions work on it too. <code>onTypeTextCompleted(tag)</code> is called when all of it is there.`,
+      },
+      API({
+        id: "makeLuaTypeText",
+        signature: "makeLuaTypeText(tag, ?text, ?width, ?x, ?y)",
+        params: [["tag","String","Unique text identifier"],["text","String","What it will say","default ''"],["width","Int","Field width in pixels (<code>0</code> = auto-size)","default 0"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"]],
+        returns: "Void",
+        description: "Creates a text to be typed. It stays empty until <code>startTypeText</code>.",
+        code: { lang: "lua", source: `makeLuaTypeText('line', 'Hello there!', 500, 100, 100)
+addLuaText('line')
+startTypeText('line', 0.05, 'pixelText')` },
+      }),
+      API({
+        id: "startTypeText",
+        signature: "startTypeText(tag, ?delay, ?sound)",
+        params: [["tag","String","Text tag"],["delay","Float","Seconds per letter","default 0.04"],["sound","String","Sound for every letter","optional"]],
+        returns: "Bool — whether the text exists",
+        description: "Types the text from its start.",
+        code: { lang: "lua", source: `startTypeText('line', 0.05)` },
+      }),
+      API({
+        id: "resetTypeText",
+        signature: "resetTypeText(tag, text)",
+        params: [["tag","String","Text tag"],["text","String","New text"]],
+        returns: "Bool — whether the text exists",
+        description: "Empties it and sets what it types next.",
+        code: { lang: "lua", source: `resetTypeText('line', 'And goodbye!')
+startTypeText('line')` },
+      }),
+      API({
+        id: "skipTypeText",
+        signature: "skipTypeText(tag)",
+        params: [["tag","String","Text tag"]],
+        returns: "Bool — whether the text exists",
+        description: "Shows the rest at once.",
+        code: { lang: "lua", source: `skipTypeText('line')` },
       }),
       API({
         id: "luaTextExists",
@@ -1977,20 +2075,83 @@ end` },
     <tr><td><code>camFollowPos</code></td><td><code>setCameraScroll</code>, <code>getCameraScrollX</code>, <code>getCameraScrollY</code></td></tr>
     <tr><td><code>healthBarBG</code>, <code>timeBarBG</code></td><td><code>healthBar.bg</code>, <code>timeBar.bg</code></td></tr>
     <tr><td><code>sicks</code>, <code>goods</code>, <code>bads</code>, <code>shits</code></td><td><code>ratingsData[0].hits</code> to <code>ratingsData[3].hits</code></td></tr>
+    <tr><td><code>noteSplashDisabled</code>, <code>noteSplashTexture</code></td><td><code>noteSplashData.disabled</code>, <code>noteSplashData.texture</code></td></tr>
     <tr><td><code>debugPrint(a, b, c, d, e)</code></td><td><code>debugPrint(text, color)</code></td></tr>
   </tbody>
 </table>
 
+Settings also work as <code>ClientPrefs.downScroll</code> in HScript.
+
 Note skins and splashes outside of <code>noteSkins/</code> and <code>noteSplashes/</code> keep their own colors. Put the ones the color settings should change into those folders.`,
       },
       {
+        id: "splash",
+        title: "Note splash data",
+        kind: "prose",
+        body: `Every note has these in <code>noteSplashData</code>:
+
+<table class="tbl">
+  <thead><tr><th>Field</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>disabled</code></td><td><code>true</code> makes no splash</td></tr>
+    <tr><td><code>texture</code></td><td>Its picture, like <code>noteSplashes/noteSplashes-diamond</code></td></tr>
+    <tr><td><code>useGlobalShader</code></td><td><code>true</code> gives a custom note the default splash colors</td></tr>
+    <tr><td><code>r</code>, <code>g</code>, <code>b</code></td><td>Its colors, <code>-1</code> for the ones of the note</td></tr>
+    <tr><td><code>a</code></td><td>Its opacity</td></tr>
+  </tbody>
+</table>`,
+      },
+      {
+        id: "moved",
+        title: "Pictures and sounds that moved",
+        kind: "prose",
+        body: `Mods that use the game's own files need the new paths. The ones of weeks 2 to 7 are only there with the base game content.
+
+<table class="tbl">
+  <thead><tr><th>Before</th><th>Now</th></tr></thead>
+  <tbody>
+    <tr><td><code>stageback, stagefront, stagecurtains, stage_light</code></td><td><code>stages/week1/...</code></td></tr>
+    <tr><td><code>smoke, spotlight</code></td><td><code>stages/mainStage/...</code></td></tr>
+    <tr><td><code>halloween_bg</code></td><td><code>stages/spookyMansion/...</code></td></tr>
+    <tr><td><code>philly/...</code></td><td><code>stages/philly/...</code></td></tr>
+    <tr><td><code>limo/...</code></td><td><code>stages/limo/...</code></td></tr>
+    <tr><td><code>christmas/...</code></td><td><code>stages/christmas/...</code></td></tr>
+    <tr><td><code>weeb/...</code></td><td><code>stages/weeb/... or stages/weeb/evil/...</code></td></tr>
+    <tr><td><code>tankSky, tankGround and the other tank pictures</code></td><td><code>stages/tankmanBattlefield/...</code></td></tr>
+    <tr><td><code>Sounds thunder_1, thunder_2</code></td><td><code>spookyMansion/...</code></td></tr>
+    <tr><td><code>Sound train_passes</code></td><td><code>phillyTrain/...</code></td></tr>
+    <tr><td><code>Sounds carPass0, carPass1, dancerdeath</code></td><td><code>limo/...</code></td></tr>
+    <tr><td><code>Sounds Lights_Shut_off, Lights_Turn_On</code></td><td><code>christmas/...</code></td></tr>
+    <tr><td><code>Sounds Senpai_Dies, pixelText</code></td><td><code>weeb/...</code></td></tr>
+    <tr><td><code>Music Lunchbox, LunchboxScary</code></td><td><code>weeb/...</code></td></tr>
+  </tbody>
+</table>
+
+The characters are other pictures now (texture atlases), so sprites with animations from old character pictures need their own copy in the mod.`,
+      },
+      {
         id: "not",
-        title: "What does not",
+        title: "What does not work",
         kind: "prose",
         body: `<ul>
   <li><strong>Achievements and translations</strong> do not exist here. Their functions do nothing, so scripts go on.</li>
-  <li><strong><code>os.execute</code>, <code>os.getenv</code>, <code>os.exit</code> and <code>io.open</code></strong> do nothing, as mods should not control the computer. Use <code>getTextFromFile</code> and <code>saveFile</code> for files.</li>
+  <li><strong>Objects of the base game stages</strong>, like <code>phillyGlowGradient</code>, <code>halloweenWhite</code> or <code>dadbattleBlack</code>, are in the stage scripts now, so <code>getProperty</code> does not find them.</li>
+  <li><strong>Events:</strong> <code>Trigger BG Ghouls</code> is called <code>BG Freak Ghost</code> now. <code>Kill Henchmen</code> and <code>BG Freaks Expression</code> do nothing.</li>
 </ul>`,
+      },
+      {
+        id: "version",
+        title: "One mod for several versions",
+        kind: "prose",
+        body: `<code>version</code> is the Psych Engine version Shadow Engine is based on, and <code>shadowVersion</code> its own. A mod can choose by them:
+
+<pre><code>if version &lt; '0.7' then
+    -- Psych Engine 0.6
+elseif shadowVersion then
+    -- Shadow Engine
+else
+    -- Psych Engine 0.7 and later
+end</code></pre>`,
       },
     ],
   },
@@ -3453,6 +3614,140 @@ end` },
   },
 
   /* ---------------- SE: Mobile Functions ---------------- */
+  "se-window": {
+    title: "Window & Device",
+    category: "API Reference",
+    subtitle: "The game's window, vibration, battery and clipboard.",
+    sections: [
+      {
+        id: "read",
+        title: "Reading",
+        kind: "prose",
+        body: `<table class="tbl">
+  <thead><tr><th>Function</th><th>Returns</th><th>What</th></tr></thead>
+  <tbody>
+    <tr><td><code>getWindowTitle()</code></td><td>String</td><td>Title of the window</td></tr>
+    <tr><td><code>getWindowX()</code>, <code>getWindowY()</code></td><td>Int</td><td>Position on the screen</td></tr>
+    <tr><td><code>getWindowWidth()</code>, <code>getWindowHeight()</code></td><td>Int</td><td>Size of the window</td></tr>
+    <tr><td><code>getScreenResolutionX()</code>, <code>getScreenResolutionY()</code></td><td>Int</td><td>Size of the screen it is on</td></tr>
+    <tr><td><code>isWindowFullscreen()</code></td><td>Bool</td><td>Whether it is fullscreen</td></tr>
+    <tr><td><code>getBatteryPercent()</code></td><td>Int</td><td><code>-1</code> without a battery</td></tr>
+    <tr><td><code>isBatteryCharging()</code></td><td>Bool</td><td>Whether it is charging</td></tr>
+    <tr><td><code>getClipboard()</code></td><td>String</td><td>Text that was copied last</td></tr>
+  </tbody>
+</table>`,
+      },
+      API({
+        id: "setWindowTitle",
+        signature: "setWindowTitle(title)",
+        params: [["title","String","New title"]],
+        returns: "Void",
+        description: "Changes the title of the window. It stays until something changes it again.",
+        code: { lang: "lua", source: `function onCreate()
+    title = getWindowTitle()
+    setWindowTitle('RUN')
+end
+
+function onDestroy()
+    setWindowTitle(title)
+end` },
+      }),
+      API({
+        id: "setWindowPosition",
+        signature: "setWindowPosition(x, y)",
+        params: [["x","Int","Pixels from the left of the screen"],["y","Int","Pixels from the top"]],
+        returns: "Void",
+        description: "Moves the window.",
+        code: { lang: "lua", source: `setWindowPosition(getWindowX() + 10, getWindowY())` },
+      }),
+      API({
+        id: "setWindowSize",
+        signature: "setWindowSize(width, height)",
+        params: [["width","Int","Pixels"],["height","Int","Pixels"]],
+        returns: "Void",
+        description: "Resizes the window.",
+        code: { lang: "lua", source: `setWindowSize(1280, 720)` },
+      }),
+      API({
+        id: "setWindowFullscreen",
+        signature: "setWindowFullscreen(fullscreen)",
+        params: [["fullscreen","Bool","On or off"]],
+        returns: "Void",
+        description: "Turns fullscreen on or off.",
+        code: { lang: "lua", source: `setWindowFullscreen(true)` },
+      }),
+      API({
+        id: "setWindowBorderless",
+        signature: "setWindowBorderless(borderless)",
+        params: [["borderless","Bool","On or off"]],
+        returns: "Void",
+        description: "Hides the title bar and the borders.",
+        code: { lang: "lua", source: `setWindowBorderless(true)` },
+      }),
+      API({
+        id: "vibrate",
+        signature: "vibrate(?duration, ?amplitude, ?sharpness, ?period)",
+        params: [["duration","Float","Seconds","default 0.1"],["amplitude","Float","Strength, 0 to 1","default 0.5"],["sharpness","Float","0 is dull, 1 is sharp. Only on iOS and gamepads","default 1"],["period","Float","Seconds of every pulse, <code>0</code> for one long one","default 0"]],
+        returns: "Void",
+        description: "Vibrates the phone, or the gamepad while playing with one. Does nothing when the player turned vibration off.",
+        code: { lang: "lua", source: `vibrate(0.2, 1)` },
+      }),
+      API({
+        id: "vibratePattern",
+        signature: "vibratePattern(durations, amplitudes, ?sharpnesses)",
+        params: [["durations","Table","Seconds of every part"],["amplitudes","Table","Strength of every part, <code>0</code> for a pause"],["sharpnesses","Table","Sharpness of every part","optional"]],
+        returns: "Void",
+        description: "Vibrates several times. Gamepads only do the first part.",
+        code: { lang: "lua", source: `vibratePattern({0.05, 0.1, 0.05}, {1, 0, 1})` },
+      }),
+      API({
+        id: "setClipboard",
+        signature: "setClipboard(text)",
+        params: [["text","String","Text to copy"]],
+        returns: "Void",
+        description: "Copies a text.",
+        code: { lang: "lua", source: `setClipboard('https://example.com')` },
+      }),
+    ],
+  },
+
+  "se-system": {
+    title: "os & io",
+    category: "API Reference",
+    subtitle: "Lua's own libraries for files and the computer.",
+    sections: [
+      {
+        id: "works",
+        title: "What there is",
+        kind: "prose",
+        body: `Luau leaves most of these out, so the engine adds them. They work like in Lua 5.1.
+
+<table class="tbl">
+  <thead><tr><th>Function</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>io.open(path, mode)</code></td><td>Modes <code>r</code>, <code>w</code>, <code>a</code>, <code>r+</code>, <code>w+</code> and <code>a+</code>. The file has <code>read</code>, <code>write</code>, <code>lines</code>, <code>seek</code>, <code>flush</code> and <code>close</code>.</td></tr>
+    <tr><td><code>io.lines(path)</code></td><td>Every line of a file.</td></tr>
+    <tr><td><code>io.popen(command)</code></td><td>Runs a program, waits for it, and lets you read what it said. Windows, macOS and Linux.</td></tr>
+    <tr><td><code>io.write(...)</code>, <code>io.type(file)</code>, <code>io.close(file)</code></td><td>Like in Lua. <code>io.write</code> goes to the console.</td></tr>
+    <tr><td><code>os.execute(command)</code></td><td>Runs a program, waits for it, and returns its exit code.</td></tr>
+    <tr><td><code>os.getenv(name)</code></td><td>An environment variable, or <code>nil</code>.</td></tr>
+    <tr><td><code>os.remove(path)</code>, <code>os.rename(path, new)</code>, <code>os.tmpname()</code></td><td>Files. The first two return <code>nil</code> and the reason when they fail.</td></tr>
+    <tr><td><code>os.exit()</code></td><td>Closes the game after the current frame.</td></tr>
+    <tr><td><code>os.time()</code>, <code>os.date()</code>, <code>os.clock()</code></td><td>Time.</td></tr>
+  </tbody>
+</table>
+
+Paths start at the game's folder, so a file of a mod is <code>'mods/'..modFolder..'/file.txt'</code>. Files are read as text, so pictures and sounds do not work.`,
+      },
+      {
+        id: "careful",
+        title: "Be careful with mods",
+        kind: "prose",
+        body: `<p>Scripts can read, change and delete any file the player can, and run any program. Only play mods from people you trust.</p>`,
+      },
+    ],
+  },
+
   "se-mobile": {
     title: "Mobile Functions",
     category: "API Reference",
@@ -3702,14 +3997,6 @@ addTouchPadCamera()` },
         kind: "prose",
         body: "Trigger device vibration.",
       },
-      API({
-        id: "vibrate",
-        signature: "vibrate(?duration, ?period)",
-        params: [["duration","Int","Vibration length in milliseconds (nothing happens if omitted)","optional"],["period","Int","Delay before the vibration in milliseconds","default 0"]],
-        returns: "Void",
-        description: "Triggers a device vibration.",
-        code: { lang: "lua", source: `vibrate(200)` },
-      }),
       {
         id: "android",
         title: "Android",
@@ -3719,8 +4006,6 @@ addTouchPadCamera()` },
   <thead><tr><th>Variable</th><th>Description</th></tr></thead>
   <tbody>
     <tr><td><code>isAndroidTV</code></td><td>Is the device an Android TV?</td></tr>
-    <tr><td><code>isRooted</code></td><td>Is the device rooted?</td></tr>
-    <tr><td><code>isCharging</code></td><td>Is the device charging?</td></tr>
     <tr><td><code>isTablet</code></td><td>Is the device a tablet?</td></tr>
     <tr><td><code>isChromebook</code></td><td>Is the device a Chromebook?</td></tr>
     <tr><td><code>isDeXMode</code></td><td>Is Samsung DeX active?</td></tr>
@@ -3872,6 +4157,63 @@ end` },
         returns: "Float — playback speed multiplier (1.0 if not found)",
         description: "Returns the current playback speed multiplier of a video.",
         code: { lang: "lua", source: `local r = getLuaVideoRate('intro')` },
+      }),
+      API({
+        id: "setLuaVideoTime",
+        signature: "setLuaVideoTime(tag, time)",
+        params: [["tag","String","Video tag"],["time","Float","Position in seconds"]],
+        returns: "Void",
+        description: "Jumps to a position in the video.",
+        code: { lang: "lua", source: `setLuaVideoTime('intro', 12.5)` },
+      }),
+      API({
+        id: "setLuaVideoLooped",
+        signature: "setLuaVideoLooped(tag, loop)",
+        params: [["tag","String","Video tag"],["loop","Bool","Whether it starts again when it ends"]],
+        returns: "Void",
+        description: "Repeats the video. <code>onVideoFinished</code> is not called while it does.",
+        code: { lang: "lua", source: `playLuaVideoSprite('bg', 'rain')
+setLuaVideoLooped('bg', true)` },
+      }),
+      API({
+        id: "getLuaVideoAudioTracks",
+        signature: "getLuaVideoAudioTracks(tag)",
+        params: [["tag","String","Video tag"]],
+        returns: "Table",
+        description: "Names of the audio tracks. A track without one is <code>''</code>.",
+        code: { lang: "lua", source: `for i, name in getLuaVideoAudioTracks('intro') do debugPrint(i..': '..name) end` },
+      }),
+      API({
+        id: "setLuaVideoAudioTrack",
+        signature: "setLuaVideoAudioTrack(tag, track)",
+        params: [["tag","String","Video tag"],["track","Int","Number of the track in <code>getLuaVideoAudioTracks</code>, from 1. <code>0</code> for none"]],
+        returns: "Void",
+        description: "Changes the audio track.",
+        code: { lang: "lua", source: `setLuaVideoAudioTrack('intro', 2)` },
+      }),
+      API({
+        id: "getLuaVideoSubtitleTracks",
+        signature: "getLuaVideoSubtitleTracks(tag)",
+        params: [["tag","String","Video tag"]],
+        returns: "Table",
+        description: "Names of the subtitle tracks.",
+        code: { lang: "lua", source: `local languages = getLuaVideoSubtitleTracks('intro')` },
+      }),
+      API({
+        id: "setLuaVideoSubtitleTrack",
+        signature: "setLuaVideoSubtitleTrack(tag, track)",
+        params: [["tag","String","Video tag"],["track","Int","Number of the track, from 1. <code>0</code> for none"]],
+        returns: "Void",
+        description: "Changes the subtitle track.",
+        code: { lang: "lua", source: `setLuaVideoSubtitleTrack('intro', 1)` },
+      }),
+      API({
+        id: "getLuaVideoSubtitle",
+        signature: "getLuaVideoSubtitle(tag)",
+        params: [["tag","String","Video tag"]],
+        returns: "String",
+        description: "What the subtitles say right now.",
+        code: { lang: "lua", source: `setTextString('subs', getLuaVideoSubtitle('intro'))` },
       }),
     ],
   },

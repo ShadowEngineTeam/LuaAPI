@@ -499,7 +499,7 @@ removeLuaSprite('dadTrail')` },
         signature: "makeLuaVisualizer(tag, x, y, width, height, ?bars, ?color, ?sound)",
         params: [["tag","String","Unique sprite identifier"],["x","Float","X position"],["y","Float","Y position"],["width","Float","Width of all bars together"],["height","Float","Height of a bar at full loudness"],["bars","Int","How many","default 16"],["color","String","Color hex","default 'FFFFFF'"],["sound","String","Tag of a sound, or <code>'vocals'</code>. The music if left out","optional"]],
         returns: "Void",
-        description: "Creates bars that move with the music.",
+        description: "Creates bars that move with the music. They get lower with the volume of the game, and on Android with the volume of the device too.",
         code: { lang: "lua", source: `makeLuaVisualizer('bars', 440, 500, 400, 120, 24, 'FFCC00')
 setObjectCamera('bars', 'hud')
 addLuaSprite('bars', true)` },
@@ -3730,14 +3730,15 @@ end` },
     <tr><td><code>os</code></td><td><code>execute</code>, <code>exit</code>, <code>getenv</code>, <code>remove</code>, <code>rename</code>, <code>tmpname</code>, <code>setlocale</code>, <code>time</code>, <code>date</code>, <code>clock</code>, <code>difftime</code>. <code>exit</code> closes the game after the current frame.</td></tr>
     <tr><td><code>bit</code></td><td><code>band</code>, <code>bor</code>, <code>bxor</code>, <code>bnot</code>, <code>lshift</code>, <code>rshift</code>, <code>arshift</code>, <code>rol</code>, <code>ror</code>, <code>bswap</code>, <code>tobit</code>, <code>tohex</code></td></tr>
     <tr><td>Loading code</td><td><code>require</code>, <code>package</code>, <code>loadstring</code>, <code>load</code>, <code>loadfile</code>, <code>dofile</code></td></tr>
-    <tr><td><code>debug</code></td><td><code>getinfo</code>, <code>getlocal</code>, <code>getupvalue</code>, <code>setupvalue</code>, <code>getmetatable</code>, <code>setmetatable</code>, <code>getregistry</code>, <code>traceback</code></td></tr>
+    <tr><td><code>debug</code></td><td><code>getinfo</code>, <code>getlocal</code>, <code>getupvalue</code>, <code>setupvalue</code>, <code>getmetatable</code>, <code>setmetatable</code>, <code>getregistry</code>, <code>traceback</code>, <code>sethook</code>, <code>gethook</code></td></tr>
+    <tr><td><code>string</code></td><td><code>dump</code>, next to all that Luau has</td></tr>
     <tr><td>More</td><td><code>collectgarbage</code>, <code>jit.os</code>, <code>jit.arch</code>, and <code>ffi</code> to call C (not on the web)</td></tr>
   </tbody>
 </table>
 
 Paths start at the game's folder, so a file of a mod is <code>'mods/'..modFolder..'/file.txt'</code>. <code>require('scripts.tools')</code> loads <code>scripts/tools.lua</code> of the mod, and <code>require('./tools')</code> the one next to the script.
 
-Not there: <code>string.dump</code>, <code>debug.sethook</code>, and modules made in C for LuaJIT. <code>os.execute</code> and <code>io.popen</code> can not start anything on iOS and on the web.`,
+Not there: modules made in C for LuaJIT, but <code>ffi.load</code> can load a C library. A file made by <code>string.dump</code> only loads in the same version of the engine, not in LuaJIT. <code>os.execute</code> and <code>io.popen</code> can not start anything on iOS and on the web.`,
       },
       {
         id: "careful",

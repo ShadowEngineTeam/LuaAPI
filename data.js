@@ -499,7 +499,7 @@ removeLuaSprite('dadTrail')` },
         signature: "makeLuaVisualizer(tag, x, y, width, height, ?bars, ?color, ?sound)",
         params: [["tag","String","Unique sprite identifier"],["x","Float","X position"],["y","Float","Y position"],["width","Float","Width of all bars together"],["height","Float","Height of a bar at full loudness"],["bars","Int","How many","default 16"],["color","String","Color hex","default 'FFFFFF'"],["sound","String","Tag of a sound, or <code>'vocals'</code>. The music if left out","optional"]],
         returns: "Void",
-        description: "Creates bars that move with the music. They get lower with the volume of the game, and on Android with the volume of the device too.",
+        description: "Creates bars that move with the music. They get lower with the volume of the game, and with the one it has in the volume mixer of Windows and Linux, or of the device on macOS, iOS and Android.",
         code: { lang: "lua", source: `makeLuaVisualizer('bars', 440, 500, 400, 120, 24, 'FFCC00')
 setObjectCamera('bars', 'hud')
 addLuaSprite('bars', true)` },

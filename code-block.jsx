@@ -96,12 +96,12 @@ function Signature({ sig, ns, fn }) {
 }
 
 /* ---------- API section renderer ---------- */
-function APIEntry({ s }) {
+function APIEntry({ s, pageId }) {
   return (
     <div>
       <h3 id={s.id}>
         <span className="h3-sig">{s.signature}</span>
-        <a className="h3-anchor" href={`#${s.id}`} aria-label="Link to this section">#</a>
+        <a className="h3-anchor" href={`#/${pageId}#${s.id}`} aria-label="Link to this section">#</a>
       </h3>
       <p dangerouslySetInnerHTML={{ __html: s.description }} />
       {s.params && s.params.length > 0 && (

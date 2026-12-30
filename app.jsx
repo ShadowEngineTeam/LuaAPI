@@ -154,7 +154,7 @@ function EasingsSection() {
   return (
     <div>
       <h2 id="list">Available easings</h2>
-      <p>Hover or click an easing to preview its curve. Unknown names fall back to <code>linear</code>.</p>
+      <p>Hover, click or tap an easing to preview its curve. Unknown names fall back to <code>linear</code>.</p>
       <div className="ease-card" ref={cardRef}>
         <EasingPreview name={active} />
       </div>
@@ -163,7 +163,7 @@ function EasingsSection() {
           <EasingPreview name={active} compact />
         </div>
       )}
-      <table className="tbl">
+      <table className="tbl grid">
         <thead>
           <tr><th>Family</th><th>In</th><th>Out</th><th>InOut</th></tr>
         </thead>
@@ -307,7 +307,7 @@ function Hero() {
 }
 
 /* ---------- Page renderer ---------- */
-function PageRenderer({ pageId }) {
+function PageRenderer({ pageId, headings, onJump }) {
   const page = window.PAGES[pageId];
   if (!page) return <div>Page not found</div>;
 
@@ -322,8 +322,10 @@ function PageRenderer({ pageId }) {
       {!page.hero && <h1>{page.title}</h1>}
       {page.subtitle && <p className="lede" dangerouslySetInnerHTML={{ __html: page.subtitle }} />}
 
+      <InlineTOC key={pageId} headings={headings} onJump={onJump} />
+
       {(page.sections || []).map((s) => {
-        if (s.kind === "api") return <APIEntry key={s.id} s={s} />;
+        if (s.kind === "api") return <APIEntry key={s.id} s={s} pageId={pageId} />;
         if (s.kind === "features") return <FeaturesGrid key={s.id} items={s.items} />;
         if (s.kind === "easings") return <EasingsSection key={s.id} />;
         if (s.kind === "colors") return <ColorsSection key={s.id} />;
@@ -392,11 +394,14 @@ function buildTOC(pageId) {
 }
 
 /* ---------- App ---------- */
+/* The address is #/page or #/page#section */
+function readHash() {
+  const [page, section] = window.location.hash.replace(/^#\/?/, "").split("#");
+  return window.PAGES[page] ? { page, section } : { page: "introduction" };
+}
+
 function App() {
-  const [pageId, setPageId] = useState(() => {
-    const h = window.location.hash.replace(/^#\/?/, "");
-    return window.PAGES[h] ? h : "introduction";
-  });
+  const [pageId, setPageId] = useState(() => readHash().page);
   const [sbOpen, setSbOpen] = useState(false);
   const [activeHeading, setActiveHeading] = useState(null);
   const contentRef = useRef(null);
@@ -404,29 +409,42 @@ function App() {
 
   const headings = useMemo(() => buildTOC(pageId), [pageId]);
 
-  /* navigation event */
+  /* The address decides which page shows, so Back and links from outside work too */
   useEffect(() => {
+    const scrolls = {}; // Where each page was left, for Back
+    let current = window.location.hash;
+    let clicked = false;
+    const show = () => {
+      const { page, section } = readHash();
+      ReactDOM.flushSync(() => { setPageId(page); setSbOpen(false); });
+      const el = section && document.getElementById(section);
+      if (el) el.scrollIntoView({ block: "start" });
+      else window.scrollTo({ top: clicked ? 0 : scrolls[window.location.hash] || 0, behavior: "instant" });
+      current = window.location.hash;
+      clicked = false;
+    };
+    const onScroll = () => { scrolls[current] = window.scrollY; };
+    const onHash = () => show();
+    history.scrollRestoration = "manual";
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hashchange", onHash);
+    if (readHash().section) show();
+
     const handler = (e) => {
       const id = e.detail;
-      if (typeof id === "string" && window.PAGES[id]) {
-        setPageId(id);
-        window.location.hash = `/${id}`;
-        window.scrollTo({ top: 0, behavior: "instant" });
-      } else if (typeof id === "object" && id.pageId) {
-        setPageId(id.pageId);
-        window.location.hash = `/${id.pageId}${id.section ? "#" + id.section : ""}`;
-        setTimeout(() => {
-          if (id.section) {
-            const el = document.getElementById(id.section);
-            if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
-          } else {
-            window.scrollTo({ top: 0 });
-          }
-        }, 50);
-      }
+      const page = typeof id === "string" ? id : id.pageId;
+      if (!window.PAGES[page]) return;
+      const hash = `#/${page}${id.section ? "#" + id.section : ""}`;
+      clicked = true;
+      if (window.location.hash === hash) show();
+      else window.location.hash = hash;
     };
     window.addEventListener("goto", handler);
-    return () => window.removeEventListener("goto", handler);
+    return () => {
+      window.removeEventListener("goto", handler);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hashchange", onHash);
+    };
   }, []);
 
   /* keyboard: Cmd/Ctrl+K — handled by SearchBox itself now. */
@@ -501,7 +519,8 @@ function App() {
   return (
     <div className="app">
       <Header
-        onMenuOpen={() => setSbOpen(true)}
+        onMenuOpen={() => setSbOpen(open => !open)}
+        menuOpen={sbOpen}
         currentPage={pageId}
       />
       <div className="main">
@@ -513,7 +532,7 @@ function App() {
         />
         <div className={`scrim ${sbOpen ? "show" : ""}`} onClick={() => setSbOpen(false)}></div>
         <main className="content-wrap" ref={contentRef}>
-          <PageRenderer pageId={pageId} />
+          <PageRenderer pageId={pageId} headings={headings} onJump={jumpToHeading} />
         </main>
         <TOC headings={headings} activeId={activeHeading} onJump={jumpToHeading} />
       </div>

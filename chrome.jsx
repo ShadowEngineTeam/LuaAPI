@@ -1,4 +1,4 @@
-const { useState } = React;
+const { useState, useEffect, useRef } = React;
 
 function Sidebar({ currentPage, onGo, open, onClose }) {
   const [collapsed, setCollapsed] = useState(() => new Set());
@@ -9,8 +9,15 @@ function Sidebar({ currentPage, onGo, open, onClose }) {
       return n;
     });
   };
+  /* On phones the menu opens at the current page, and the page behind it stays where it is */
+  const ref = useRef(null);
+  useEffect(() => {
+    document.body.classList.toggle("menu-open", open);
+    const active = open && ref.current.querySelector(".sb-item.active");
+    if (active) ref.current.scrollTop = active.offsetTop - ref.current.clientHeight / 2;
+  }, [open]);
   return (
-    <aside className={`sidebar ${open ? "open" : ""}`}>
+    <aside ref={ref} className={`sidebar ${open ? "open" : ""}`}>
       <div className="sidebar-inner">
         {window.NAV.map(group => {
           const isCollapsed = collapsed.has(group.title);
@@ -39,10 +46,10 @@ function Sidebar({ currentPage, onGo, open, onClose }) {
   );
 }
 
-function Header({ onMenuOpen, currentPage }) {
+function Header({ onMenuOpen, menuOpen, currentPage }) {
   return (
     <header className="header">
-      <button className="icon-btn menu-btn" onClick={onMenuOpen} aria-label="Open menu">
+      <button className="icon-btn menu-btn" onClick={onMenuOpen} aria-label="Menu" aria-expanded={menuOpen}>
         <Icon name="menu" size={18} />
       </button>
       <a className="brand" href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent("goto", { detail: "introduction" })); }}>
@@ -85,6 +92,25 @@ function TOC({ headings, activeId, onJump }) {
   );
 }
 
+/* The same list inside the page, where there is no room for it at the side */
+function InlineTOC({ headings, onJump }) {
+  const ref = useRef(null);
+  if (!headings || headings.length < 3) return null;
+  return (
+    <details className="toc-inline" ref={ref}>
+      <summary>On this page <span>{headings.length}</span></summary>
+      <ul className="toc-list">
+        {headings.map(h => (
+          <li key={h.id} className={`lvl-${h.lvl}`}>
+            <a href={`#${h.id}`} onClick={(e) => { e.preventDefault(); ref.current.open = false; onJump(h.id); }}>{h.label}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+window.InlineTOC = InlineTOC;
 window.Sidebar = Sidebar;
 window.Header = Header;
 window.TOC = TOC;

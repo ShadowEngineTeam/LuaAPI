@@ -35,7 +35,7 @@ const NAV = [
       { id: "se-file", label: "File I/O" },
       { id: "se-precache", label: "Precaching" },
       { id: "se-window", label: "Window & Device" },
-      { id: "se-system", label: "os & io" },
+      { id: "se-system", label: "LuaJIT Libraries" },
       { id: "se-mobile", label: "Mobile Functions" },
       { id: "se-discord", label: "Discord RPC" },
       { id: "se-deprecated", label: "Deprecated Functions" },
@@ -3632,7 +3632,7 @@ end` },
     <tr><td><code>getScreenResolutionX()</code>, <code>getScreenResolutionY()</code></td><td>Int</td><td>Size of the screen it is on</td></tr>
     <tr><td><code>isWindowFullscreen()</code></td><td>Bool</td><td>Whether it is fullscreen</td></tr>
     <tr><td><code>getBatteryPercent()</code></td><td>Int</td><td><code>-1</code> without a battery</td></tr>
-    <tr><td><code>isBatteryCharging()</code></td><td>Bool</td><td>Whether it is charging</td></tr>
+    <tr><td><code>isCharging()</code></td><td>Bool</td><td>Whether it is plugged in</td></tr>
     <tr><td><code>getClipboard()</code></td><td>String</td><td>Text that was copied last</td></tr>
   </tbody>
 </table>`,
@@ -3712,32 +3712,32 @@ end` },
   },
 
   "se-system": {
-    title: "os & io",
+    title: "LuaJIT Libraries",
     category: "API Reference",
-    subtitle: "Lua's own libraries for files and the computer.",
+    subtitle: "Files, programs, modules and bits, as in LuaJIT.",
     sections: [
       {
         id: "works",
         title: "What there is",
         kind: "prose",
-        body: `Luau leaves most of these out, so the engine adds them. They work like in Lua 5.1.
+        body: `Scripts made for LuaJIT and Lua 5.1 can use all of its libraries, and they work the same way here.
 
 <table class="tbl">
-  <thead><tr><th>Function</th><th>Description</th></tr></thead>
+  <thead><tr><th>What</th><th>Functions</th></tr></thead>
   <tbody>
-    <tr><td><code>io.open(path, mode)</code></td><td>Modes <code>r</code>, <code>w</code>, <code>a</code>, <code>r+</code>, <code>w+</code> and <code>a+</code>. The file has <code>read</code>, <code>write</code>, <code>lines</code>, <code>seek</code>, <code>flush</code> and <code>close</code>.</td></tr>
-    <tr><td><code>io.lines(path)</code></td><td>Every line of a file.</td></tr>
-    <tr><td><code>io.popen(command)</code></td><td>Runs a program, waits for it, and lets you read what it said. Windows, macOS and Linux.</td></tr>
-    <tr><td><code>io.write(...)</code>, <code>io.type(file)</code>, <code>io.close(file)</code></td><td>Like in Lua. <code>io.write</code> goes to the console.</td></tr>
-    <tr><td><code>os.execute(command)</code></td><td>Runs a program, waits for it, and returns its exit code.</td></tr>
-    <tr><td><code>os.getenv(name)</code></td><td>An environment variable, or <code>nil</code>.</td></tr>
-    <tr><td><code>os.remove(path)</code>, <code>os.rename(path, new)</code>, <code>os.tmpname()</code></td><td>Files. The first two return <code>nil</code> and the reason when they fail.</td></tr>
-    <tr><td><code>os.exit()</code></td><td>Closes the game after the current frame.</td></tr>
-    <tr><td><code>os.time()</code>, <code>os.date()</code>, <code>os.clock()</code></td><td>Time.</td></tr>
+    <tr><td><code>io</code></td><td><code>open</code>, <code>lines</code>, <code>popen</code>, <code>tmpfile</code>, <code>read</code>, <code>write</code>, <code>input</code>, <code>output</code>, <code>close</code>, <code>flush</code>, <code>type</code>, <code>stdin</code>, <code>stdout</code>, <code>stderr</code></td></tr>
+    <tr><td>A file</td><td><code>read</code>, <code>write</code>, <code>lines</code>, <code>seek</code>, <code>flush</code>, <code>setvbuf</code>, <code>close</code>. Open pictures and other files that are not text with <code>'rb'</code> or <code>'wb'</code>.</td></tr>
+    <tr><td><code>os</code></td><td><code>execute</code>, <code>exit</code>, <code>getenv</code>, <code>remove</code>, <code>rename</code>, <code>tmpname</code>, <code>setlocale</code>, <code>time</code>, <code>date</code>, <code>clock</code>, <code>difftime</code>. <code>exit</code> closes the game after the current frame.</td></tr>
+    <tr><td><code>bit</code></td><td><code>band</code>, <code>bor</code>, <code>bxor</code>, <code>bnot</code>, <code>lshift</code>, <code>rshift</code>, <code>arshift</code>, <code>rol</code>, <code>ror</code>, <code>bswap</code>, <code>tobit</code>, <code>tohex</code></td></tr>
+    <tr><td>Loading code</td><td><code>require</code>, <code>package</code>, <code>loadstring</code>, <code>load</code>, <code>loadfile</code>, <code>dofile</code></td></tr>
+    <tr><td><code>debug</code></td><td><code>getinfo</code>, <code>getlocal</code>, <code>getupvalue</code>, <code>setupvalue</code>, <code>getmetatable</code>, <code>setmetatable</code>, <code>getregistry</code>, <code>traceback</code></td></tr>
+    <tr><td>More</td><td><code>collectgarbage</code>, <code>jit.os</code>, <code>jit.arch</code>, and <code>ffi</code> to call C (not on the web)</td></tr>
   </tbody>
 </table>
 
-Paths start at the game's folder, so a file of a mod is <code>'mods/'..modFolder..'/file.txt'</code>. Files are read as text, so pictures and sounds do not work.`,
+Paths start at the game's folder, so a file of a mod is <code>'mods/'..modFolder..'/file.txt'</code>. <code>require('scripts.tools')</code> loads <code>scripts/tools.lua</code> of the mod, and <code>require('./tools')</code> the one next to the script.
+
+Not there: <code>string.dump</code>, <code>debug.sethook</code>, and modules made in C for LuaJIT. <code>os.execute</code> and <code>io.popen</code> can not start anything on iOS and on the web.`,
       },
       {
         id: "careful",
@@ -4007,6 +4007,7 @@ addTouchPadCamera()` },
   <tbody>
     <tr><td><code>isAndroidTV</code></td><td>Is the device an Android TV?</td></tr>
     <tr><td><code>isTablet</code></td><td>Is the device a tablet?</td></tr>
+    <tr><td><code>isRooted</code></td><td>Is the device rooted? Apps that hide the root from the game hide it here too.</td></tr>
     <tr><td><code>isChromebook</code></td><td>Is the device a Chromebook?</td></tr>
     <tr><td><code>isDeXMode</code></td><td>Is Samsung DeX active?</td></tr>
     <tr><td><code>isDolbyAtmos</code></td><td>Does the device support Dolby Atmos?</td></tr>

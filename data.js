@@ -84,7 +84,7 @@ const PAGES = {
     <tr><td><code>stages/</code>, <code>characters/</code>, <code>custom_events/</code>, <code>custom_notetypes/</code></td><td>When the stage, character, event or note type with their name is used</td></tr>
     <tr><td><code>statescripts/</code></td><td>In the menu or state with their name, like <code>statescripts/FreeplayState.lua</code></td></tr>
     <tr><td><code>substatescripts/</code></td><td>In the submenu with their name, like <code>substatescripts/PauseSubState.lua</code></td></tr>
-    <tr><td><code>data/global/</code></td><td>All the time, in every state</td></tr>
+    <tr><td><code>data/global.lua</code>, <code>data/global/</code></td><td>All the time, in every state</td></tr>
   </tbody>
 </table>`,
       },
@@ -218,7 +218,9 @@ end`,
     <tr><td>onFocusGained()</td><td>—</td><td>The window or tab got focus back.</td></tr>
     <tr><td>onGameResized(width, height)</td><td>Int, Int</td><td>The window was resized.</td></tr>
   </tbody>
-</table>`,
+</table>
+
+Global scripts, which are <code>data/global.lua</code> (or <code>.hx</code>) and all in <code>data/global/</code>, get these too: <code>onUpdate(elapsed)</code>, <code>onUpdatePost(elapsed)</code>, <code>onStepHit()</code>, <code>onBeatHit()</code>, <code>onSectionHit()</code> and <code>onDestroy()</code>. They go on in every menu and while a substate, like the pause menu, stops the state. Steps and beats come on the title screen, in songs and in scripted states. Elsewhere, set <code>Conductor.songPosition</code> to the time of the music in <code>onUpdate</code> to get them.`,
       },
       {
         id: "conductor",

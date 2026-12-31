@@ -217,8 +217,14 @@ end`,
     <tr><td>onFocusLost()</td><td>—</td><td>The window or tab lost focus.</td></tr>
     <tr><td>onFocusGained()</td><td>—</td><td>The window or tab got focus back.</td></tr>
     <tr><td>onGameResized(width, height)</td><td>Int, Int</td><td>The window was resized.</td></tr>
+    <tr><td>onGestureStart(type, x, y, magnification, rotation, panX, panY)</td><td>String, Float…</td><td>A trackpad gesture started. Only on Mac.</td></tr>
+    <tr><td>onGestureMove(…)</td><td>The same</td><td>It goes on.</td></tr>
+    <tr><td>onGestureEnd(…)</td><td>The same</td><td>It ended.</td></tr>
+    <tr><td>onGestureCancel(…)</td><td>The same</td><td>The system stopped it.</td></tr>
   </tbody>
 </table>
+
+The <code>type</code> of a gesture is <code>'rotation'</code>, <code>'magnification'</code>, <code>'pan'</code>, <code>'scroll'</code> or <code>'momentumscroll'</code>. <code>magnification</code> starts at 0 and <code>rotation</code> is in radians.
 
 Global scripts, which are <code>data/global.lua</code> (or <code>.hx</code>) and all in <code>data/global/</code>, get these too: <code>onUpdate(elapsed)</code>, <code>onUpdatePost(elapsed)</code>, <code>onStepHit()</code>, <code>onBeatHit()</code>, <code>onSectionHit()</code> and <code>onDestroy()</code>. They go on in every menu and while a substate, like the pause menu, stops the state. Steps and beats come on the title screen, in songs and in scripted states. Elsewhere, set <code>Conductor.songPosition</code> to the time of the music in <code>onUpdate</code> to get them.`,
       },
@@ -505,6 +511,308 @@ removeLuaSprite('dadTrail')` },
         code: { lang: "lua", source: `makeLuaVisualizer('bars', 440, 500, 400, 120, 24, 'FFCC00')
 setObjectCamera('bars', 'hud')
 addLuaSprite('bars', true)` },
+      }),
+      API({
+        id: "makeLuaSliceSprite",
+        signature: "makeLuaSliceSprite(tag, image, x, y, width, height, sliceX, sliceY, sliceWidth, sliceHeight)",
+        params: [["tag","String","Unique sprite identifier"],["image","String","Image path (no extension)"],["x","Float","X position"],["y","Float","Y position"],["width","Float","Width of the sprite"],["height","Float","Height of the sprite"],["sliceX","Float","Left of the middle part in the image"],["sliceY","Float","Top of the middle part"],["sliceWidth","Float","Width of the middle part"],["sliceHeight","Float","Height of the middle part"]],
+        returns: "Void",
+        description: "Creates a box from an image whose corners keep their size, like a dialogue box or a button. Only the middle part and the edges get bigger. Change its size with its <code>width</code> and <code>height</code>.",
+        code: { lang: "lua", source: `-- a 48x48 image with corners of 16x16
+makeLuaSliceSprite('box', 'box', 100, 500, 600, 150, 16, 16, 16, 16)
+addLuaSprite('box')` },
+      }),
+      API({
+        id: "makeLuaTiledSprite",
+        signature: "makeLuaTiledSprite(tag, image, x, y, width, height, ?repeatX, ?repeatY)",
+        params: [["tag","String","Unique sprite identifier"],["image","String","Image path (no extension)"],["x","Float","X position"],["y","Float","Y position"],["width","Float","Width of the area"],["height","Float","Height of the area"],["repeatX","Bool","Whether it repeats sideways","default true"],["repeatY","Bool","Whether it repeats up and down","default true"]],
+        returns: "Void",
+        description: "Fills an area with an image that repeats. Move the image inside of it with its <code>scrollX</code> and <code>scrollY</code>. For the whole screen, <code>makeLuaBackdrop</code> is easier.",
+        code: { lang: "lua", source: `makeLuaTiledSprite('road', 'road', 0, 600, 1280, 120)
+addLuaSprite('road')
+
+function onUpdate(elapsed)
+    setProperty('road.scrollX', getProperty('road.scrollX') - 300 * elapsed)
+end` },
+      }),
+      API({
+        id: "makeLuaClothSprite",
+        signature: "makeLuaClothSprite(tag, image, ?x, ?y, ?columns, ?rows, ?pinned)",
+        params: [["tag","String","Unique sprite identifier"],["image","String","Image path (no extension)"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"],["columns","Int","Points sideways, more look smoother and cost more","default 10"],["rows","Int","Points up and down","default 10"],["pinned","String","The side that is held: <code>'up'</code>, <code>'down'</code>, <code>'left'</code>, <code>'right'</code> or <code>'none'</code>","default 'up'"]],
+        returns: "Void",
+        description: "Creates an image that moves like cloth, for flags and curtains. Its <code>meshVelocity</code> is the wind and gravity, in pixels per second.",
+        code: { lang: "lua", source: `makeLuaClothSprite('flag', 'flag', 200, 100, 10, 10, 'left')
+setProperty('flag.meshVelocity.x', 80)
+setProperty('flag.meshVelocity.y', 20)
+addLuaSprite('flag')` },
+      }),
+      API({
+        id: "makeLuaStarField",
+        signature: "makeLuaStarField(tag, ?x, ?y, ?width, ?height, ?stars, ?is3D)",
+        params: [["tag","String","Unique sprite identifier"],["x","Int","X position","default 0"],["y","Int","Y position","default 0"],["width","Int","Width, <code>0</code> for the whole screen","default 0"],["height","Int","Height, <code>0</code> for the whole screen","default 0"],["stars","Int","How many","default 300"],["is3D","Bool","Whether they fly towards the player instead of sideways","default false"]],
+        returns: "Void",
+        description: "Creates moving stars on a black background.",
+        code: { lang: "lua", source: `makeLuaStarField('stars', 0, 0, 0, 0, 400, true)
+setScrollFactor('stars', 0, 0)
+addLuaSprite('stars')` },
+      }),
+      API({
+        id: "makeLuaGradient",
+        signature: "makeLuaGradient(tag, x, y, width, height, colors, ?rotation)",
+        params: [["tag","String","Unique sprite identifier"],["x","Float","X position"],["y","Float","Y position"],["width","Int","Width"],["height","Int","Height"],["colors","Table","Color hexes, from the first to the last"],["rotation","Int","<code>90</code> goes from top to bottom, <code>180</code> from left to right","default 90"]],
+        returns: "Void",
+        description: "Creates a sprite that fades from color to color.",
+        code: { lang: "lua", source: `makeLuaGradient('sky', 0, 0, 1280, 720, {'1B2A6B', 'E8705A', 'FFD27F'})
+addLuaSprite('sky')` },
+      }),
+      API({
+        id: "makeLuaPieDial",
+        signature: "makeLuaPieDial(tag, ?x, ?y, ?radius, ?color, ?clockwise, ?innerRadius)",
+        params: [["tag","String","Unique sprite identifier"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"],["radius","Int","Radius in pixels","default 50"],["color","String","Color hex","default 'FFFFFF'"],["clockwise","Bool","The way it fills","default true"],["innerRadius","Int","Radius of a hole in the middle","default 0"]],
+        returns: "Void",
+        description: "Creates a circle that fills like a clock. Set how full it is with its <code>amount</code>, from 0 to 1. It has 36 steps, <code>makeLuaRadialGauge</code> is smooth.",
+        code: { lang: "lua", source: `makeLuaPieDial('timer', 600, 50, 40, 'FFCC00', true, 25)
+setObjectCamera('timer', 'hud')
+setProperty('timer.amount', 0.75)
+addLuaSprite('timer')` },
+      }),
+      API({
+        id: "makeLuaRadialGauge",
+        signature: "makeLuaRadialGauge(tag, ?x, ?y, ?image, ?radius, ?color, ?innerRadius)",
+        params: [["tag","String","Unique sprite identifier"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"],["image","String","Image path (no extension). A circle if left out","optional"],["radius","Int","Radius of the circle","default 50"],["color","String","Color hex","default 'FFFFFF'"],["innerRadius","Int","Radius of a hole in the middle","default 0"]],
+        returns: "Void",
+        description: "Like <code>makeLuaPieDial</code>, but smooth, and it works with any image too. Set how full it is with its <code>amount</code>, from 0 to 1.",
+        code: { lang: "lua", source: `makeLuaRadialGauge('gauge', 600, 50, 'heart')
+setProperty('gauge.amount', 0.5)
+addLuaSprite('gauge')` },
+      }),
+      {
+        id: "shapes",
+        title: "Shapes",
+        kind: "prose",
+        body: `Made once with the size and color they get, use them like any other sprite. To draw several things on one sprite, use a <a href="#/se-sprites#drawing">canvas</a>.`,
+      },
+      API({
+        id: "makeLuaArrow",
+        signature: "makeLuaArrow(tag, x1, y1, x2, y2, ?color, ?thickness, ?headSize)",
+        params: [["tag","String","Unique sprite identifier"],["x1","Float","Where it starts"],["y1","Float","Where it starts"],["x2","Float","Where it points"],["y2","Float","Where it points"],["color","String","Color hex","default 'FFFFFF'"],["thickness","Float","Thickness of the line","default 4"],["headSize","Float","Size of the head","default 20"]],
+        returns: "Void",
+        description: "Creates an arrow.",
+        code: { lang: "lua", source: `makeLuaArrow('look', 200, 200, 400, 300, 'FF0000')
+addLuaSprite('look', true)` },
+      }),
+      API({
+        id: "makeLuaLightning",
+        signature: "makeLuaLightning(tag, x1, y1, x2, y2, ?color, ?thickness)",
+        params: [["tag","String","Unique sprite identifier"],["x1","Float","Where it starts"],["y1","Float","Where it starts"],["x2","Float","Where it ends"],["y2","Float","Where it ends"],["color","String","Color hex","default 'FFFFFF'"],["thickness","Float","Thickness of the line","default 3"]],
+        returns: "Void",
+        description: "Creates a lightning bolt, with a random shape every time.",
+        code: { lang: "lua", source: `makeLuaLightning('bolt', 600, 0, 700, 500, 'AACCFF')
+addLuaSprite('bolt', true)
+flickerObject('bolt', 0.3, 0.04, false)` },
+      }),
+      API({
+        id: "makeLuaDonut",
+        signature: "makeLuaDonut(tag, x, y, radius, innerRadius, ?color)",
+        params: [["tag","String","Unique sprite identifier"],["x","Float","X position"],["y","Float","Y position"],["radius","Float","Radius in pixels"],["innerRadius","Float","Radius of the hole"],["color","String","Color hex","default 'FFFFFF'"]],
+        returns: "Void",
+        description: "Creates a ring.",
+        code: { lang: "lua", source: `makeLuaDonut('ring', 300, 200, 80, 60, '00FFAA')
+addLuaSprite('ring', true)` },
+      }),
+      API({
+        id: "makeLuaGrid",
+        signature: "makeLuaGrid(tag, x, y, cellWidth, cellHeight, columns, rows, ?color, ?thickness)",
+        params: [["tag","String","Unique sprite identifier"],["x","Float","X position"],["y","Float","Y position"],["cellWidth","Float","Width of a cell"],["cellHeight","Float","Height of a cell"],["columns","Int","Cells sideways"],["rows","Int","Cells up and down"],["color","String","Color of the lines","default 'FFFFFF'"],["thickness","Float","Thickness of the lines","default 1"]],
+        returns: "Void",
+        description: "Creates the lines of a grid.",
+        code: { lang: "lua", source: `makeLuaGrid('grid', 0, 0, 80, 80, 16, 9, '444444')
+addLuaSprite('grid')` },
+      }),
+      {
+        id: "bars",
+        title: "Bars",
+        kind: "prose",
+        body: `Bars show their <code>value</code>, which starts full. Change it with <code>setProperty</code>. <code>direction</code> is where it fills to: <code>'left_to_right'</code>, <code>'right_to_left'</code>, <code>'top_to_bottom'</code>, <code>'bottom_to_top'</code>, <code>'horizontal_inside_out'</code>, <code>'horizontal_outside_in'</code>, <code>'vertical_inside_out'</code> or <code>'vertical_outside_in'</code>.`,
+      },
+      API({
+        id: "makeLuaBar",
+        signature: "makeLuaBar(tag, ?x, ?y, ?width, ?height, ?emptyColor, ?fillColor, ?direction, ?min, ?max)",
+        params: [["tag","String","Unique sprite identifier"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"],["width","Int","Width","default 100"],["height","Int","Height","default 10"],["emptyColor","String","Color behind it","default '000000'"],["fillColor","String","Color of the full part","default 'FFFFFF'"],["direction","String","Where it fills to","default 'left_to_right'"],["min","Float","Value when it's empty","default 0"],["max","Float","Value when it's full","default 100"]],
+        returns: "Void",
+        description: "Creates a bar of two colors.",
+        code: { lang: "lua", source: `makeLuaBar('stamina', 50, 650, 300, 16, '222222', '00FF88')
+setObjectCamera('stamina', 'hud')
+addLuaSprite('stamina')
+setProperty('stamina.value', 40)` },
+      }),
+      API({
+        id: "makeLuaImageBar",
+        signature: "makeLuaImageBar(tag, x, y, emptyImage, fillImage, ?direction, ?min, ?max)",
+        params: [["tag","String","Unique sprite identifier"],["x","Float","X position"],["y","Float","Y position"],["emptyImage","String","Image behind it (no extension)"],["fillImage","String","Image of the full part, the bar gets its size"],["direction","String","Where it fills to","default 'left_to_right'"],["min","Float","Value when it's empty","default 0"],["max","Float","Value when it's full","default 100"]],
+        returns: "Void",
+        description: "Creates a bar of two images.",
+        code: { lang: "lua", source: `makeLuaImageBar('fuel', 50, 600, 'fuelEmpty', 'fuelFull', 'bottom_to_top')
+addLuaSprite('fuel')` },
+      }),
+      {
+        id: "particles",
+        title: "Particles",
+        kind: "prose",
+        body: `An emitter throws out particles. Make it, change its settings with <code>setProperty</code>, add it with <code>addLuaSprite</code>, then start it. <code>setObjectCamera</code> and <code>removeLuaSprite</code> work on it too.
+
+<table class="tbl">
+  <thead><tr><th>Setting</th><th>What</th></tr></thead>
+  <tbody>
+    <tr><td><code>width</code>, <code>height</code></td><td>Size of the area the particles start in</td></tr>
+    <tr><td><code>launchAngle.min</code>, <code>launchAngle.max</code></td><td>Where they fly to, in degrees. <code>-90</code> is up</td></tr>
+    <tr><td><code>speed.start.min</code>, <code>speed.start.max</code>, <code>speed.end.min</code>, <code>speed.end.max</code></td><td>How fast they are at first, and at the end</td></tr>
+    <tr><td><code>lifespan.min</code>, <code>lifespan.max</code></td><td>Seconds until they are gone</td></tr>
+    <tr><td><code>alpha</code>, <code>angularVelocity</code></td><td>Opacity and rotation, with <code>start</code> and <code>end</code> like <code>speed</code></td></tr>
+    <tr><td><code>scale.start.min.x</code>, <code>acceleration.start.min.y</code></td><td>Size and gravity, these have an <code>x</code> and a <code>y</code></td></tr>
+  </tbody>
+</table>
+
+Every value has a <code>min</code> and a <code>max</code>, set both.`,
+      },
+      API({
+        id: "makeLuaEmitter",
+        signature: "makeLuaEmitter(tag, ?x, ?y, ?image, ?quantity, ?color)",
+        params: [["tag","String","Unique identifier"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"],["image","String","Image of the particles (no extension). Squares of 4x4 if left out","optional"],["quantity","Int","How many can be there at once","default 50"],["color","String","Color of the squares","default 'FFFFFF'"]],
+        returns: "Void",
+        description: "Creates an emitter for particles.",
+        code: { lang: "lua", source: `makeLuaEmitter('snow', 0, -20, 'snowflake', 200)
+setProperty('snow.width', 1280)
+setProperty('snow.launchAngle.min', 80)
+setProperty('snow.launchAngle.max', 100)
+setProperty('snow.lifespan.min', 8)
+setProperty('snow.lifespan.max', 8)
+setObjectCamera('snow', 'other')
+addLuaSprite('snow', true)
+startLuaEmitter('snow', false, 0.05)` },
+      }),
+      API({
+        id: "startLuaEmitter",
+        signature: "startLuaEmitter(tag, ?explode, ?frequency, ?quantity)",
+        params: [["tag","String","Tag of the emitter"],["explode","Bool","Whether all of them come out at once","default false"],["frequency","Float","Seconds between two particles","default 0.1"],["quantity","Int","How many come out, <code>0</code> for no end (or all of them at once)","default 0"]],
+        returns: "Bool — whether the emitter exists",
+        description: "Starts to throw out particles.",
+        code: { lang: "lua", source: `startLuaEmitter('sparks', true, 0, 20)` },
+      }),
+      API({
+        id: "stopLuaEmitter",
+        signature: "stopLuaEmitter(tag)",
+        params: [["tag","String","Tag of the emitter"]],
+        returns: "Bool — whether the emitter exists",
+        description: "Stops new particles. The ones that are out stay until their time is over.",
+        code: { lang: "lua", source: `stopLuaEmitter('snow')` },
+      }),
+      {
+        id: "drawing",
+        title: "Drawing",
+        kind: "prose",
+        body: `A canvas is a transparent sprite to draw on. The positions are in the sprite, and everything stays until <code>clearCanvas</code>. All of these return whether the canvas exists.`,
+      },
+      API({
+        id: "makeLuaCanvas",
+        signature: "makeLuaCanvas(tag, ?x, ?y, ?width, ?height)",
+        params: [["tag","String","Unique sprite identifier"],["x","Float","X position","default 0"],["y","Float","Y position","default 0"],["width","Int","Width","default 100"],["height","Int","Height","default 100"]],
+        returns: "Void",
+        description: "Creates a canvas.",
+        code: { lang: "lua", source: `makeLuaCanvas('map', 1000, 20, 256, 144)
+setObjectCamera('map', 'hud')
+canvasRect('map', 0, 0, 256, 144, '222222', 12)
+canvasCircle('map', 128, 72, 6, 'FF0000')
+addLuaSprite('map')` },
+      }),
+      API({
+        id: "clearCanvas",
+        signature: "clearCanvas(tag)",
+        params: [["tag","String","Tag of the canvas"]],
+        returns: "Bool",
+        description: "Removes everything that was drawn.",
+        code: { lang: "lua", source: `clearCanvas('map')` },
+      }),
+      API({
+        id: "canvasLine",
+        signature: "canvasLine(tag, x1, y1, x2, y2, ?color, ?thickness)",
+        params: [["tag","String","Tag of the canvas"],["x1","Float","Where it starts"],["y1","Float","Where it starts"],["x2","Float","Where it ends"],["y2","Float","Where it ends"],["color","String","Color hex","default 'FFFFFF'"],["thickness","Float","Thickness","default 1"]],
+        returns: "Bool",
+        description: "Draws a line.",
+        code: { lang: "lua", source: `canvasLine('map', 0, 0, 256, 144, '00FF00', 2)` },
+      }),
+      API({
+        id: "canvasRect",
+        signature: "canvasRect(tag, x, y, width, height, ?color, ?corner, ?lineColor, ?thickness)",
+        params: [["tag","String","Tag of the canvas"],["x","Float","X position"],["y","Float","Y position"],["width","Float","Width"],["height","Float","Height"],["color","String","Color hex","default 'FFFFFF'"],["corner","Float","How round the corners are","default 0"],["lineColor","String","Color of an outline","optional"],["thickness","Float","Thickness of the outline, <code>0</code> for none","default 0"]],
+        returns: "Bool",
+        description: "Draws a rectangle.",
+        code: { lang: "lua", source: `canvasRect('map', 10, 10, 100, 40, '3355FF', 8, 'FFFFFF', 2)` },
+      }),
+      API({
+        id: "canvasCircle",
+        signature: "canvasCircle(tag, x, y, radius, ?color, ?lineColor, ?thickness)",
+        params: [["tag","String","Tag of the canvas"],["x","Float","X position of the middle"],["y","Float","Y position of the middle"],["radius","Float","Radius"],["color","String","Color hex","default 'FFFFFF'"],["lineColor","String","Color of an outline","optional"],["thickness","Float","Thickness of the outline, <code>0</code> for none","default 0"]],
+        returns: "Bool",
+        description: "Draws a circle.",
+        code: { lang: "lua", source: `canvasCircle('map', 128, 72, 20, 'FFCC00')` },
+      }),
+      API({
+        id: "canvasEllipse",
+        signature: "canvasEllipse(tag, x, y, width, height, ?color, ?lineColor, ?thickness)",
+        params: [["tag","String","Tag of the canvas"],["x","Float","X position"],["y","Float","Y position"],["width","Float","Width"],["height","Float","Height"],["color","String","Color hex","default 'FFFFFF'"],["lineColor","String","Color of an outline","optional"],["thickness","Float","Thickness of the outline, <code>0</code> for none","default 0"]],
+        returns: "Bool",
+        description: "Draws an ellipse.",
+        code: { lang: "lua", source: `canvasEllipse('map', 20, 40, 80, 30, 'FF66AA')` },
+      }),
+      API({
+        id: "canvasTriangle",
+        signature: "canvasTriangle(tag, x, y, height, ?color, ?lineColor, ?thickness)",
+        params: [["tag","String","Tag of the canvas"],["x","Float","X position"],["y","Float","Y position"],["height","Float","Height, all sides are the same"],["color","String","Color hex","default 'FFFFFF'"],["lineColor","String","Color of an outline","optional"],["thickness","Float","Thickness of the outline, <code>0</code> for none","default 0"]],
+        returns: "Bool",
+        description: "Draws a triangle that points up.",
+        code: { lang: "lua", source: `canvasTriangle('map', 100, 50, 40, 'FFFFFF')` },
+      }),
+      API({
+        id: "canvasPolygon",
+        signature: "canvasPolygon(tag, points, ?color, ?lineColor, ?thickness)",
+        params: [["tag","String","Tag of the canvas"],["points","Table","<code>x1, y1, x2, y2</code> and so on"],["color","String","Color hex","default 'FFFFFF'"],["lineColor","String","Color of an outline","optional"],["thickness","Float","Thickness of the outline, <code>0</code> for none","default 0"]],
+        returns: "Bool",
+        description: "Draws any shape.",
+        code: { lang: "lua", source: `canvasPolygon('map', {0, 0, 60, 20, 40, 80}, 'AA55FF')` },
+      }),
+      {
+        id: "effects",
+        title: "Sprite effects",
+        kind: "prose",
+        body: `An effect sprite is a copy of another sprite that effects can be added to. It's shown in place of that sprite, which goes on with its animations. Several effects work together.`,
+      },
+      API({
+        id: "makeLuaEffectSprite",
+        signature: "makeLuaEffectSprite(tag, obj, ?hide)",
+        params: [["tag","String","Unique sprite identifier"],["obj","String","The sprite to copy, like <code>'dad'</code>"],["hide","Bool","Whether to hide the original","default true"]],
+        returns: "Bool — whether the object exists",
+        description: "Creates a copy of a sprite, at the same place and on the same camera.",
+        code: { lang: "lua", source: `makeLuaEffectSprite('dadFx', 'dad')
+addLuaSprite('dadFx')
+addSpriteEffect('dadFx', 'wave', {strength = 6})` },
+      }),
+      API({
+        id: "addSpriteEffect",
+        signature: "addSpriteEffect(tag, effect, ?options)",
+        params: [["tag","String","Tag of the effect sprite"],["effect","String","One of the names above"],["options","Table","Settings of the effect","optional"]],
+        returns: "Bool — <code>false</code> when there is no such effect sprite or effect",
+        description: "Adds an effect. These are the names, with their options and what those are if left out:<br><code>'wave'</code>: <code>strength = 10</code>, <code>center = 0.5</code>, <code>speed = 3</code>, <code>wavelength = 5</code><br><code>'glitch'</code>: <code>strength = 4</code>, <code>size = 1</code>, <code>delay = 0.05</code> (seconds)<br><code>'outline'</code>: <code>color = 'FFFFFF'</code>, <code>thickness = 1</code><br><code>'rainbow'</code>: <code>alpha = 1</code>, <code>brightness = 1</code>, <code>speed = 5</code><br><code>'shake'</code>: <code>intensity = 5</code> (pixels), <code>duration = 0.5</code> (seconds)<br><code>'trail'</code>: <code>length = 10</code>, <code>alpha = 0.5</code>, <code>delay = 2</code> (frames)",
+        code: { lang: "lua", source: `addSpriteEffect('dadFx', 'outline', {color = 'FF0000', thickness = 3})
+addSpriteEffect('dadFx', 'glitch')` },
+      }),
+      API({
+        id: "removeSpriteEffects",
+        signature: "removeSpriteEffects(tag)",
+        params: [["tag","String","Tag of the effect sprite"]],
+        returns: "Bool — whether the effect sprite exists",
+        description: "Removes all effects of it.",
+        code: { lang: "lua", source: `removeSpriteEffects('dadFx')` },
       }),
       {
         id: "transforms",
@@ -895,12 +1203,62 @@ startTween('spin', 'logo', {angle = 360}, 2.0, {type = 4})` },
         code: { lang: "lua", source: `doTweenColor('recolor', 'box', '00FFAA', 2.5, 'sineInOut')` },
       }),
       API({
+        id: "doTweenCircle",
+        signature: "doTweenCircle(tag, vars, centerX, centerY, radius, ?angle, ?clockwise, ?duration, ?ease)",
+        params: [["tag","String","Tween tag"],["vars","String","Sprite tag"],["centerX","Float","Middle of the circle"],["centerY","Float","Middle of the circle"],["radius","Float","Radius in pixels"],["angle","Float","Where on the circle it starts, in degrees","default 0"],["clockwise","Bool","Which way it goes","default true"],["duration","Float","Seconds for one round","default 1"],["ease","String","Ease name","default 'linear'"]],
+        returns: "Bool — whether the object exists",
+        description: "Moves an object in a circle, once.",
+        code: { lang: "lua", source: `function onCreatePost()
+    doTweenCircle('orbit', 'moon', 600, 300, 150, 0, true, 4)
+end
+
+function onTweenCompleted(tag)
+    if tag == 'orbit' then
+        doTweenCircle('orbit', 'moon', 600, 300, 150, 0, true, 4)
+    end
+end` },
+      }),
+      API({
+        id: "doTweenPath",
+        signature: "doTweenPath(tag, vars, points, ?duration, ?ease, ?curved)",
+        params: [["tag","String","Tween tag"],["vars","String","Sprite tag"],["points","Table","<code>x1, y1, x2, y2</code> and so on, at least two points"],["duration","Float","Seconds for the whole path","default 1"],["ease","String","Ease name","default 'linear'"],["curved","Bool","Whether it goes in curves. The points are then a start, and for every curve a point it bends to and its end","default false"]],
+        returns: "Bool — <code>false</code> without the object, or with a wrong number of points",
+        description: "Moves an object along several points.",
+        code: { lang: "lua", source: `doTweenPath('walk', 'cat', {0, 500, 400, 500, 600, 300}, 3)
+-- one curve: start, bends to, end
+doTweenPath('jump', 'cat', {600, 500, 700, 200, 800, 500}, 0.8, 'linear', true)` },
+      }),
+      API({
+        id: "doTweenShake",
+        signature: "doTweenShake(tag, vars, ?intensity, ?duration, ?axes)",
+        params: [["tag","String","Tween tag"],["vars","String","Sprite tag"],["intensity","Float","How far, as a part of its size","default 0.05"],["duration","Float","Seconds","default 1"],["axes","String","<code>'x'</code>, <code>'y'</code> or <code>'xy'</code>","default 'xy'"]],
+        returns: "Bool — whether the object exists",
+        description: "Shakes one sprite. For the whole screen there is <code>cameraShake</code>.",
+        code: { lang: "lua", source: `doTweenShake('hit', 'dad', 0.03, 0.4, 'x')` },
+      }),
+      API({
         id: "cancelTween",
         signature: "cancelTween(tag)",
         params: [["tag","String","Tween tag to cancel"]],
         returns: "Void",
         description: "Cancels an active tween by its tag.",
         code: { lang: "lua", source: `cancelTween('spin')` },
+      }),
+      API({
+        id: "flickerObject",
+        signature: "flickerObject(obj, ?duration, ?interval, ?endVisible)",
+        params: [["obj","String","Sprite tag"],["duration","Float","Seconds, <code>0</code> for no end","default 1"],["interval","Float","Seconds between showing and hiding","default 0.04"],["endVisible","Bool","Whether it can be seen at the end","default true"]],
+        returns: "Bool — whether the object exists",
+        description: "Shows and hides an object quickly.",
+        code: { lang: "lua", source: `flickerObject('boyfriend', 1, 0.06)` },
+      }),
+      API({
+        id: "stopFlicker",
+        signature: "stopFlicker(obj)",
+        params: [["obj","String","Sprite tag"]],
+        returns: "Bool — whether the object exists",
+        description: "Stops the flickering of an object.",
+        code: { lang: "lua", source: `stopFlicker('boyfriend')` },
       }),
       {
         id: "note-tweens",
@@ -1379,6 +1737,30 @@ local rx = gamepadAnalogX(0, false) -- right stick X` },
         description: "Returns the Y-axis value of a gamepad's analog stick (-1 to 1).",
         code: { lang: "lua", source: `local dy = gamepadAnalogY(0)      -- left stick Y
 local ry = gamepadAnalogY(0, false) -- right stick Y` },
+      }),
+      API({
+        id: "gamepadRumble",
+        signature: "gamepadRumble(id, low, high, ?duration)",
+        params: [["id","Int","Gamepad ID"],["low","Float","Strength of the deep, left motor, 0 to 1"],["high","Float","Strength of the light, right motor, 0 to 1"],["duration","Int","Milliseconds","default 200"]],
+        returns: "Bool — whether the gamepad can do it",
+        description: "Rumbles a gamepad. To vibrate whatever the player plays with, use <code>vibrate</code>.",
+        code: { lang: "lua", source: `gamepadRumble(0, 1, 0.5, 300)` },
+      }),
+      API({
+        id: "gamepadRumbleTriggers",
+        signature: "gamepadRumbleTriggers(id, left, right, ?duration)",
+        params: [["id","Int","Gamepad ID"],["left","Float","Strength of the left trigger, 0 to 1"],["right","Float","Strength of the right trigger, 0 to 1"],["duration","Int","Milliseconds","default 200"]],
+        returns: "Bool — whether the gamepad can do it",
+        description: "Rumbles the triggers, which only a few gamepads have.",
+        code: { lang: "lua", source: `gamepadRumbleTriggers(0, 0, 1)` },
+      }),
+      API({
+        id: "setGamepadLight",
+        signature: "setGamepadLight(?color)",
+        params: [["color","String","Color hex. Follows the game again if left out","optional"]],
+        returns: "Bool — whether this version of the game can do it",
+        description: "Changes the light of the gamepad, until the next state.",
+        code: { lang: "lua", source: `setGamepadLight('FF0000')` },
       }),
     ],
   },
@@ -2495,6 +2877,40 @@ soundFadeIn('sfx_confirm', 0.5)` },
         description: "Sets the pitch multiplier of a tagged sound.",
         code: { lang: "lua", source: `setSoundPitch('sfx_confirm', 1.5, true)` },
       }),
+      API({
+        id: "getSoundPan",
+        signature: "getSoundPan(?tag)",
+        params: [["tag","String","Tag of the sound, or <code>nil</code> for the music","optional"]],
+        returns: "Float — <code>-1</code> is left, <code>1</code> is right",
+        description: "Returns which side a sound comes from.",
+        code: { lang: "lua", source: `local pan = getSoundPan('siren')` },
+      }),
+      API({
+        id: "setSoundPan",
+        signature: "setSoundPan(tag, value)",
+        params: [["tag","String","Tag of the sound, or <code>nil</code> for the music"],["value","Float","<code>-1</code> is left, <code>0</code> the middle, <code>1</code> right"]],
+        returns: "Bool — whether the sound exists",
+        description: "Moves a sound to the left or right.",
+        code: { lang: "lua", source: `playSound('siren', 1, 'siren')
+setSoundPan('siren', -1)` },
+      }),
+      API({
+        id: "setSoundLoop",
+        signature: "setSoundLoop(tag, looped)",
+        params: [["tag","String","Tag of the sound, or <code>nil</code> for the music"],["looped","Bool","On or off"]],
+        returns: "Bool — whether the sound exists",
+        description: "Whether a sound starts again when it ends.",
+        code: { lang: "lua", source: `setSoundLoop(nil, false)` },
+      }),
+      API({
+        id: "assignSubtitles",
+        signature: "assignSubtitles(key, ?tag)",
+        params: [["key","String","Name of the file: <code>data/key.srt</code>"],["tag","String","Tag of the sound, or <code>nil</code> for the music","optional"]],
+        returns: "Bool — <code>false</code> without the sound, outside of songs, or when the player turned subtitles off",
+        description: "Shows the subtitles of an <code>.srt</code> file in time with a sound.",
+        code: { lang: "lua", source: `playSound('speech', 1, 'speech')
+assignSubtitles('speech', 'speech')` },
+      }),
       {
         id: "filters",
         title: "Filters and loudness",
@@ -3069,6 +3485,61 @@ setSpriteShader('logo', 'grayscale')` },
         description: "Binds an image as a texture (<code>sampler2D</code>) uniform.",
         code: { lang: "lua", source: `setShaderSampler2D('logo', 'noiseTex', 'shaderTextures/noise')` },
       }),
+      {
+        id: "filters",
+        title: "Filters",
+        kind: "prose",
+        body: `Ready-made effects, without a shader file. They work with shaders turned off too.
+
+<table class="tbl">
+  <thead><tr><th>Type</th><th>Options</th></tr></thead>
+  <tbody>
+    <tr><td><code>'blur'</code></td><td><code>blurX = 8</code>, <code>blurY = 8</code></td></tr>
+    <tr><td><code>'glow'</code></td><td><code>color = 'FFFFFF'</code>, <code>alpha = 1</code>, <code>blurX = 8</code>, <code>blurY = 8</code>, <code>strength = 1</code></td></tr>
+    <tr><td><code>'dropshadow'</code></td><td><code>color = '000000'</code>, <code>alpha = 1</code>, <code>blurX = 8</code>, <code>blurY = 8</code>, <code>strength = 1</code>, <code>distance = 4</code>, <code>angle = 45</code></td></tr>
+    <tr><td><code>'colormatrix'</code></td><td><code>matrix</code>, a table of 20 numbers: 5 for each of red, green, blue and alpha. It has to be there</td></tr>
+  </tbody>
+</table>`,
+      },
+      API({
+        id: "addCameraFilter",
+        signature: "addCameraFilter(tag, camera, type, ?options)",
+        params: [["tag","String","Name of the filter, to remove it later. Replaces the one that has it"],["camera","String","<code>'game'</code>, <code>'hud'</code>, <code>'other'</code> or the tag of your own"],["type","String","<code>'blur'</code>, <code>'glow'</code>, <code>'dropshadow'</code> or <code>'colormatrix'</code>"],["options","Table","Settings of the filter","optional"]],
+        returns: "Bool — <code>false</code> when the type or its options are wrong",
+        description: "Adds a filter to a camera. Its other filters and shaders stay.",
+        code: { lang: "lua", source: `addCameraFilter('soft', 'game', 'blur', {blurX = 4, blurY = 4})
+-- black and white
+addCameraFilter('gray', 'hud', 'colormatrix', {matrix = {
+    0.3, 0.6, 0.1, 0, 0,
+    0.3, 0.6, 0.1, 0, 0,
+    0.3, 0.6, 0.1, 0, 0,
+    0, 0, 0, 1, 0
+}})` },
+      }),
+      API({
+        id: "removeCameraFilter",
+        signature: "removeCameraFilter(tag)",
+        params: [["tag","String","Name of the filter"]],
+        returns: "Bool — whether there was one",
+        description: "Removes a filter from its camera.",
+        code: { lang: "lua", source: `removeCameraFilter('soft')` },
+      }),
+      API({
+        id: "setSpriteFilter",
+        signature: "setSpriteFilter(obj, type, ?options)",
+        params: [["obj","String","Sprite tag"],["type","String","<code>'blur'</code>, <code>'glow'</code>, <code>'dropshadow'</code> or <code>'colormatrix'</code>"],["options","Table","Settings of the filter","optional"]],
+        returns: "Bool — <code>false</code> without the sprite, or when the type or its options are wrong",
+        description: "Gives a sprite a filter, in place of the one it has. The filter is put on all of its frames once, so do it while loading and not in <code>onUpdate</code>.",
+        code: { lang: "lua", source: `setSpriteFilter('logo', 'glow', {color = 'FFCC00', blurX = 16, blurY = 16, strength = 2})` },
+      }),
+      API({
+        id: "removeSpriteFilter",
+        signature: "removeSpriteFilter(obj)",
+        params: [["obj","String","Sprite tag"]],
+        returns: "Bool — whether it had one",
+        description: "Removes the filter of a sprite.",
+        code: { lang: "lua", source: `removeSpriteFilter('logo')` },
+      }),
     ],
   },
 
@@ -3619,7 +4090,7 @@ end` },
   "se-window": {
     title: "Window & Device",
     category: "API Reference",
-    subtitle: "The game's window, vibration, battery and clipboard.",
+    subtitle: "The game's window, vibration, sensors, battery, clipboard and what the game runs on.",
     sections: [
       {
         id: "read",
@@ -3636,6 +4107,13 @@ end` },
     <tr><td><code>getBatteryPercent()</code></td><td>Int</td><td><code>-1</code> without a battery</td></tr>
     <tr><td><code>isCharging()</code></td><td>Bool</td><td>Whether it is plugged in</td></tr>
     <tr><td><code>getClipboard()</code></td><td>String</td><td>Text that was copied last</td></tr>
+    <tr><td><code>getDeviceModel()</code>, <code>getDeviceVendor()</code></td><td>String</td><td>Model and maker of the device</td></tr>
+    <tr><td><code>getDeviceFormFactor()</code></td><td>String</td><td><code>'DESKTOP'</code>, <code>'LAPTOP'</code>, <code>'PHONE'</code>, <code>'TABLET'</code>, <code>'CONSOLE'</code>, <code>'HANDHELD'</code>, <code>'WATCH'</code>, <code>'TV'</code>, <code>'HEADSET'</code>, <code>'CAR'</code> or <code>'UNKNOWN'</code></td></tr>
+    <tr><td><code>getPlatformName()</code>, <code>getPlatformVersion()</code></td><td>String</td><td>Name and version of the system</td></tr>
+    <tr><td><code>getSystemLanguage()</code></td><td>String</td><td>Like <code>'en-US'</code>, or empty if it isn't known</td></tr>
+    <tr><td><code>getPreferredLanguages()</code></td><td>Table</td><td>All languages of the player, the favorite first</td></tr>
+    <tr><td><code>getSystemTheme()</code></td><td>String</td><td><code>'light'</code>, <code>'dark'</code> or <code>'unknown'</code></td></tr>
+    <tr><td><code>isChromebook()</code>, <code>isDeXMode()</code>, <code>isGooglePlayOnPC()</code></td><td>Bool</td><td>Whether the Android version runs on one of these</td></tr>
   </tbody>
 </table>`,
       },
@@ -3701,6 +4179,43 @@ end` },
         returns: "Void",
         description: "Vibrates several times. Gamepads only do the first part.",
         code: { lang: "lua", source: `vibratePattern({0.05, 0.1, 0.05}, {1, 0, 1})` },
+      }),
+      API({
+        id: "vibrateRamp",
+        signature: "vibrateRamp(startAmplitude, targetAmplitude, ?duration)",
+        params: [["startAmplitude","Float","Strength at first, 0 to 1"],["targetAmplitude","Float","Strength at the end"],["duration","Float","Seconds","default 1"]],
+        returns: "Void",
+        description: "Vibrates more and more (or less), with a strong pulse at the end.",
+        code: { lang: "lua", source: `vibrateRamp(0.1, 0.5, 2)` },
+      }),
+      API({
+        id: "getSensorData",
+        signature: "getSensorData(?type)",
+        params: [["type","String","<code>'accelerometer'</code> or <code>'gyroscope'</code>","default 'accelerometer'"]],
+        returns: "{x, y, z}, or <code>nil</code> without that sensor",
+        description: "Returns how the device is moved. The accelerometer is in m/s² with gravity, the gyroscope in radians per second. The first call turns the sensor on and returns zeros, it goes off with the next state.",
+        code: { lang: "lua", source: `function onUpdate()
+    local tilt = getSensorData()
+    if tilt then
+        setProperty('ball.x', 600 + tilt[1] * 40)
+    end
+end` },
+      }),
+      API({
+        id: "setScreenTimeout",
+        signature: "setScreenTimeout(allow)",
+        params: [["allow","Bool","<code>false</code> keeps the screen on"]],
+        returns: "Void",
+        description: "Whether the screen may turn off by itself. It goes back to what it was with the next state.",
+        code: { lang: "lua", source: `setScreenTimeout(false)` },
+      }),
+      API({
+        id: "openURL",
+        signature: "openURL(url)",
+        params: [["url","String","A page that starts with <code>http://</code> or <code>https://</code>"]],
+        returns: "Bool — <code>false</code> for anything else",
+        description: "Opens a web page in the browser.",
+        code: { lang: "lua", source: `openURL('https://example.com')` },
       }),
       API({
         id: "setClipboard",
@@ -4283,6 +4798,7 @@ setLuaVideoLooped('bg', true)` },
     <tr><td><code>loadAnimateAtlas(tag, folder)</code></td><td><code>loadFrames(tag, folder, 'texture')</code></td></tr>
     <tr><td><code>musicFadeIn(duration, ?fromValue, ?toValue)</code></td><td><code>soundFadeIn(?tag, duration, ?fromValue, ?toValue)</code></td></tr>
     <tr><td><code>musicFadeOut(duration, ?toValue)</code></td><td><code>soundFadeOut(?tag, duration, ?toValue)</code></td></tr>
+    <tr><td><code>getTranslationPhrase(key, ?default, ?values)</code>, <code>getFileTranslation(key)</code></td><td>None. Shadow Engine has no translations, they return the default and the key</td></tr>
   </tbody>
 </table>`,
       },

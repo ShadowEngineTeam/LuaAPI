@@ -133,7 +133,7 @@ function APIEntry({ s, pageId }) {
       {s.returns && (
         <>
           <h4>Returns</h4>
-          <p><code>{s.returns}</code></p>
+          <p><code dangerouslySetInnerHTML={{ __html: s.returns }} /></p>
         </>
       )}
       {s.code && (
